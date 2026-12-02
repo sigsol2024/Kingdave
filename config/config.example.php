@@ -8,7 +8,7 @@ return [
     'app_url' => 'https://example.com', // no trailing slash
 
     // Bump this on each deploy to force CSS/JS/image refresh (combined with filemtime).
-    'asset_version' => '2026.03.11.1',
+    'asset_version' => '2026.03.11.2',
 
     'db' => [
         'host' => 'localhost',

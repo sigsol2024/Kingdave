@@ -16,29 +16,56 @@ function config(string $key, mixed $default = null): mixed
     return $value;
 }
 
+/**
+ * Detect the public site origin from the current HTTP request.
+ * Needed when config app_url is empty/localhost but the site is served on a real domain.
+ */
+function detect_request_base_url(): string
+{
+    $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+    $https = $forwardedProto === 'https'
+        || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((string) ($_SERVER['SERVER_PORT'] ?? '') === '443');
+
+    $hostHeader = (string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? '');
+    $host = trim(explode(',', $hostHeader)[0]);
+    $host = preg_replace('/[^A-Za-z0-9.:\[\]_-]/', '', $host) ?: 'localhost';
+
+    return ($https ? 'https' : 'http') . '://' . $host;
+}
+
+function is_local_base_url(string $base): bool
+{
+    return $base === ''
+        || (bool) preg_match('#^https?://(127\.0\.0\.1|localhost)(:\d+)?/?$#i', $base);
+}
+
 function app_url(string $path = ''): string
 {
-    $base = rtrim((string) config('app_url', ''), '/');
+    $configured = rtrim((string) config('app_url', ''), '/');
+    $base = is_local_base_url($configured) ? detect_request_base_url() : $configured;
+
     if ($path === '') {
         return $base;
     }
+
     return $base . '/' . ltrim($path, '/');
 }
 
 /**
- * Public asset URL with cache-busting.
- * Uses filemtime + config asset_version so deploys that preserve mtimes still refresh.
+ * Root-relative asset URL with cache-busting.
+ * Always loads from the current host (never depends on config app_url / localhost).
+ * Version = filemtime + deploy asset_version.
  */
 function asset_url(string $path): string
 {
-    $relative = ltrim($path, '/');
-    $url = app_url($relative);
-    $local = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+    $relative = '/' . ltrim($path, '/');
+    $local = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, ltrim($path, '/'));
     $mtime = is_file($local) ? (string) filemtime($local) : '0';
     $deploy = preg_replace('/[^A-Za-z0-9._-]/', '', (string) config('asset_version', '1')) ?: '1';
     $version = $mtime . '-' . $deploy;
 
-    return $url . (str_contains($url, '?') ? '&' : '?') . 'v=' . rawurlencode($version);
+    return $relative . '?v=' . rawurlencode($version);
 }
 
 /** Keep HTML/PHP responses out of long browser/CDN caches so ?v= asset tokens stay current. */
