@@ -53,17 +53,39 @@ function app_url(string $path = ''): string
 }
 
 /**
+ * Deploy cache-bust token from committed config/asset-version.php (not gitignored config.php).
+ */
+function asset_deploy_version(): string
+{
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
+
+    $path = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'asset-version.php';
+    $raw = '1';
+    if (is_file($path)) {
+        $value = require $path;
+        if (is_string($value) || is_numeric($value)) {
+            $raw = (string) $value;
+        }
+    }
+
+    $cached = preg_replace('/[^A-Za-z0-9._-]/', '', $raw) ?: '1';
+    return $cached;
+}
+
+/**
  * Root-relative asset URL with cache-busting.
  * Always loads from the current host (never depends on config app_url / localhost).
- * Version = filemtime + deploy asset_version.
+ * Version = filemtime + committed deploy token.
  */
 function asset_url(string $path): string
 {
     $relative = '/' . ltrim($path, '/');
     $local = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, ltrim($path, '/'));
     $mtime = is_file($local) ? (string) filemtime($local) : '0';
-    $deploy = preg_replace('/[^A-Za-z0-9._-]/', '', (string) config('asset_version', '1')) ?: '1';
-    $version = $mtime . '-' . $deploy;
+    $version = $mtime . '-' . asset_deploy_version();
 
     return $relative . '?v=' . rawurlencode($version);
 }
