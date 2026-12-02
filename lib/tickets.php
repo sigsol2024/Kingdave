@@ -134,15 +134,27 @@ function resolve_price_id_for_gender(array $ticket, string $gender, ?int $priceI
         return $priceId;
     }
 
+    $hasGenderedTiers = false;
     foreach ($ticket['prices'] ?? [] as $price) {
         $label = strtolower(trim((string) ($price['label'] ?? '')));
+        if (
+            $label === 'guys' || $label === 'girls'
+            || str_contains($label, 'guys') || str_contains($label, 'girls')
+        ) {
+            $hasGenderedTiers = true;
+        }
         if ($label === $want || str_contains($label, $want)) {
-            // Always force the server-selected tier when mapping applies.
+            // Force the server-selected tier when Guys/Girls mapping applies.
             return (int) $price['id'];
         }
     }
 
-    // Mapping applies but no matching label — do not trust a client-supplied price_id.
+    // Non-Guys/Girls tier labels: keep the client-selected (still validated by resolve_ticket_amount).
+    if (!$hasGenderedTiers) {
+        return $priceId;
+    }
+
+    // Gendered tiers exist but this gender's row is missing — fail closed.
     throw new InvalidArgumentException('Ticket pricing is misconfigured for the selected guest type.');
 }
 

@@ -31,9 +31,7 @@ if (in_array($booking['status'], ['pending', 'processing'], true) && !empty($boo
             fulfill_paid_booking($booking, (string) $booking['bachs_checkout_id'], $amount, $currency);
             $booking = booking_find_by_id((int) $booking['id']);
         } elseif (strtolower((string) ($session['status'] ?? '')) === 'expired') {
-            if (!in_array($booking['status'], ['paid', 'refunded'], true)) {
-                booking_set_status((int) $booking['id'], 'expired');
-            }
+            booking_expire_unpaid((int) $booking['id']);
         }
     } catch (Throwable $e) {
         // Keep pending UI; webhook may still arrive

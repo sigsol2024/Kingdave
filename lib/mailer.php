@@ -84,8 +84,16 @@ function send_incomplete_booking_email(array $booking, string $kind = 'initial')
  */
 function booking_start_or_refresh_checkout(array $booking, bool $forceNewSession = false): array
 {
+    if (in_array(($booking['status'] ?? ''), ['paid', 'refunded'], true)) {
+        throw new RuntimeException('Paid bookings cannot start a new checkout.');
+    }
+
     if (in_array(($booking['status'] ?? ''), ['expired', 'failed'], true)) {
-        booking_set_status((int) $booking['id'], 'pending');
+        $stmt = db()->prepare(
+            "UPDATE bookings SET status = 'pending', updated_at = NOW()
+             WHERE id = ? AND status IN ('expired', 'failed')"
+        );
+        $stmt->execute([(int) $booking['id']]);
         $booking = booking_find_by_id((int) $booking['id']) ?: $booking;
     }
 

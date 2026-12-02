@@ -60,9 +60,7 @@ if (request_method() === 'POST' && verify_csrf($_POST['_csrf'] ?? null)) {
         }
 
         if ($action === 'restart') {
-            if (in_array(($booking['status'] ?? ''), ['pending', 'processing'], true)) {
-                booking_set_status((int) $booking['id'], 'expired');
-            }
+            booking_expire_unpaid((int) $booking['id']);
             redirect(app_url('book.php?ticket_id=' . (int) $booking['ticket_id']));
         }
     } catch (Throwable $e) {

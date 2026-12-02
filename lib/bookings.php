@@ -88,6 +88,12 @@ function booking_update_checkout(
     ?string $checkoutUrl = null,
     ?DateTimeInterface $expiresAt = null
 ): void {
+    // Never overwrite checkout linkage on a fulfilled booking.
+    $current = booking_find_by_id($id);
+    if ($current && in_array(($current['status'] ?? ''), ['paid', 'refunded'], true)) {
+        return;
+    }
+
     // Refuse to bind a checkout id that already belongs to another booking.
     $clash = db()->prepare(
         'SELECT id FROM bookings WHERE bachs_checkout_id = ? AND id <> ? LIMIT 1'
@@ -111,7 +117,8 @@ function booking_update_checkout(
              checkout_expires_at = ?,
              status = IF(status = \'pending\', \'processing\', status),
              updated_at = NOW()
-         WHERE id = ?'
+         WHERE id = ?
+           AND status IN (\'pending\', \'processing\')'
     );
     $stmt->execute([$checkoutId, $checkoutUrl, $reference, $expires, $id]);
 }
@@ -148,13 +155,28 @@ function booking_is_checkout_open(array $booking): bool
     return true;
 }
 
+/**
+ * Expire only unpaid bookings (never demote paid/refunded). Race-safe vs webhooks.
+ */
+function booking_expire_unpaid(int $id): bool
+{
+    $stmt = db()->prepare(
+        "UPDATE bookings
+         SET status = 'expired', updated_at = NOW()
+         WHERE id = ?
+           AND status IN ('pending', 'processing')"
+    );
+    $stmt->execute([$id]);
+    return $stmt->rowCount() > 0;
+}
+
 function booking_expire_if_stale(array $booking): array
 {
     if (!in_array(($booking['status'] ?? ''), ['pending', 'processing'], true)) {
         return $booking;
     }
     if (!empty($booking['checkout_expires_at']) && strtotime((string) $booking['checkout_expires_at']) <= time()) {
-        booking_set_status((int) $booking['id'], 'expired');
+        booking_expire_unpaid((int) $booking['id']);
         return booking_find_by_id((int) $booking['id']) ?: $booking;
     }
     return $booking;

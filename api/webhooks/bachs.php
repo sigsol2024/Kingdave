@@ -79,26 +79,53 @@ if (!$booking) {
     exit;
 }
 
-// Cross-check identifiers when both sides have them.
-if (!empty($booking['bachs_checkout_id']) && $checkoutId !== ''
-    && (string) $booking['bachs_checkout_id'] !== $checkoutId) {
-    webhook_event_release($eventId);
-    http_response_code(409);
-    echo 'checkout mismatch';
-    exit;
-}
+// Reference must always match when both sides present.
 if ($reference !== '' && !empty($booking['reference'])
     && !hash_equals((string) $booking['reference'], $reference)) {
-    webhook_event_release($eventId);
-    http_response_code(409);
-    echo 'reference mismatch';
+    error_log('bachs webhook reference mismatch event_id=' . $eventId);
+    webhook_event_set_outcome($eventId, 'rejected', 'reference mismatch');
+    http_response_code(200);
+    echo 'rejected';
     exit;
 }
 
+// Checkout id mismatch: booking was refreshed to a newer session.
+// Never 409+release (Bachs does not retry most 4xx; release deletes audit trail).
+$checkoutMismatch = !empty($booking['bachs_checkout_id']) && $checkoutId !== ''
+    && (string) $booking['bachs_checkout_id'] !== $checkoutId;
+
 try {
     if (bachs_webhook_indicates_paid($type, $data)) {
-        // Persist checkout id early if webhook arrived before book.php finished updating.
-        if ($checkoutId !== '' && empty($booking['bachs_checkout_id'])) {
+        if ($checkoutMismatch) {
+            // Allow recovery only when booking is still unpaid and paid amount matches
+            // the current booking amount (typical refresh without price change).
+            $unpaid = in_array(($booking['status'] ?? ''), ['pending', 'processing', 'expired', 'failed'], true);
+            if (
+                !$unpaid
+                || $amount === null
+                || $amount === ''
+                || !amounts_match((string) $booking['amount'], (string) $amount)
+            ) {
+                error_log(sprintf(
+                    'bachs webhook orphan_checkout event_id=%s booking=%s event_checkout=%s booking_checkout=%s',
+                    $eventId,
+                    (string) $booking['id'],
+                    $checkoutId,
+                    (string) $booking['bachs_checkout_id']
+                ));
+                webhook_event_set_outcome(
+                    $eventId,
+                    'orphan_checkout',
+                    'paid event for superseded checkout; manual review/refund may be needed'
+                );
+                http_response_code(200);
+                echo 'orphan';
+                exit;
+            }
+            // Re-bind to the checkout that actually paid (amount still matches).
+            booking_update_checkout((int) $booking['id'], $checkoutId, (string) $booking['reference']);
+            $booking = booking_find_by_id((int) $booking['id']) ?: $booking;
+        } elseif ($checkoutId !== '' && empty($booking['bachs_checkout_id'])) {
             booking_update_checkout((int) $booking['id'], $checkoutId, (string) $booking['reference']);
             $booking = booking_find_by_id((int) $booking['id']) ?: $booking;
         }
@@ -111,15 +138,17 @@ try {
         );
         webhook_event_set_outcome($eventId, 'processed');
     } elseif ($type === 'checkout.expired') {
-        // Only expire when checkout itself lapses. collection.failed keeps checkout open for retry.
-        if (!in_array($booking['status'], ['paid', 'refunded'], true)) {
-            booking_set_status((int) $booking['id'], 'expired');
+        // Only expire unpaid rows; SQL guard prevents demoting paid after race with succeeded.
+        if (!$checkoutMismatch) {
+            booking_expire_unpaid((int) $booking['id']);
         }
         webhook_event_set_outcome($eventId, 'processed', 'checkout.expired');
     } elseif ($type === 'refund.paid') {
-        if (($booking['status'] ?? '') === 'paid') {
-            booking_set_status((int) $booking['id'], 'refunded');
-        }
+        $refund = db()->prepare(
+            "UPDATE bookings SET status = 'refunded', updated_at = NOW()
+             WHERE id = ? AND status = 'paid'"
+        );
+        $refund->execute([(int) $booking['id']]);
         webhook_event_set_outcome($eventId, 'processed', 'refund.paid');
     } elseif ($type === 'collection.failed' || $type === 'collection.underpaid') {
         // Leave booking pending/processing — customer can retry on the same checkout.

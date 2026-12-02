@@ -270,15 +270,16 @@ function webhook_event_set_outcome(string $eventId, string $outcome, ?string $no
 }
 
 /**
- * Re-process webhook rows left as unknown_booking once a matching booking exists.
+ * Re-process webhook rows left as unknown_booking, or stuck in claimed after a crash/timeout.
  * Returns number of events successfully fulfilled (or permanently resolved).
  */
 function webhook_reconcile_unknown_bookings(int $limit = 25): int
 {
     $limit = max(1, min(100, $limit));
     $stmt = db()->prepare(
-        "SELECT event_id, event_type, payload FROM webhook_events
+        "SELECT event_id, event_type, payload, outcome FROM webhook_events
          WHERE outcome = 'unknown_booking'
+            OR (outcome = 'claimed' AND processed_at < (NOW() - INTERVAL 2 MINUTE))
          ORDER BY id ASC
          LIMIT ?"
     );
@@ -290,14 +291,18 @@ function webhook_reconcile_unknown_bookings(int $limit = 25): int
     foreach ($rows as $row) {
         $eventId = (string) $row['event_id'];
         $type = (string) $row['event_type'];
+        $priorOutcome = (string) ($row['outcome'] ?? '');
         $payload = json_decode((string) $row['payload'], true);
         if (!is_array($payload)) {
             webhook_event_set_outcome($eventId, 'rejected', 'invalid payload on reconcile');
+            $done++;
             continue;
         }
         $data = (array) ($payload['data'] ?? $payload);
         $checkoutId = (string) ($data['checkout_id'] ?? '');
         $reference = (string) ($data['reference'] ?? ($data['metadata']['reference'] ?? ''));
+        [$amount, $currency] = bachs_extract_amount_currency($data);
+
         $booking = null;
         if ($checkoutId !== '') {
             $booking = booking_find_by_checkout($checkoutId);
@@ -306,23 +311,66 @@ function webhook_reconcile_unknown_bookings(int $limit = 25): int
             $booking = booking_find_by_reference($reference);
         }
         if (!$booking) {
+            if ($priorOutcome === 'claimed') {
+                // Still unknown after crash; park for later unknown_booking passes.
+                webhook_event_set_outcome(
+                    $eventId,
+                    'unknown_booking',
+                    'reconcile: claimed with no booking yet'
+                );
+                $done++;
+            }
             continue;
         }
 
+        if ($reference !== '' && !empty($booking['reference'])
+            && !hash_equals((string) $booking['reference'], $reference)) {
+            webhook_event_set_outcome($eventId, 'rejected', 'reconcile: reference mismatch');
+            $done++;
+            continue;
+        }
+
+        $checkoutMismatch = !empty($booking['bachs_checkout_id']) && $checkoutId !== ''
+            && (string) $booking['bachs_checkout_id'] !== $checkoutId;
+
         try {
             if (bachs_webhook_indicates_paid($type, $data)) {
-                [$amount, $currency] = bachs_extract_amount_currency($data);
-                if ($checkoutId !== '' && empty($booking['bachs_checkout_id'])) {
+                if ($checkoutMismatch) {
+                    $unpaid = in_array(($booking['status'] ?? ''), ['pending', 'processing', 'expired', 'failed'], true);
+                    if (
+                        !$unpaid
+                        || $amount === null
+                        || $amount === ''
+                        || !amounts_match((string) $booking['amount'], (string) $amount)
+                    ) {
+                        webhook_event_set_outcome(
+                            $eventId,
+                            'orphan_checkout',
+                            'reconcile: paid event for superseded checkout'
+                        );
+                        $done++;
+                        continue;
+                    }
+                    booking_update_checkout((int) $booking['id'], $checkoutId, (string) $booking['reference']);
+                    $booking = booking_find_by_id((int) $booking['id']) ?: $booking;
+                } elseif ($checkoutId !== '' && empty($booking['bachs_checkout_id'])) {
                     booking_update_checkout((int) $booking['id'], $checkoutId, (string) $booking['reference']);
                     $booking = booking_find_by_id((int) $booking['id']) ?: $booking;
                 }
+
                 fulfill_paid_booking(
                     $booking,
                     $checkoutId !== '' ? $checkoutId : null,
                     $amount,
                     $currency
                 );
-                webhook_event_set_outcome($eventId, 'processed', 'reconciled unknown_booking');
+                webhook_event_set_outcome($eventId, 'processed', 'reconciled ' . $priorOutcome);
+                $done++;
+            } elseif ($type === 'checkout.expired') {
+                if (!$checkoutMismatch) {
+                    booking_expire_unpaid((int) $booking['id']);
+                }
+                webhook_event_set_outcome($eventId, 'processed', 'reconcile: checkout.expired');
                 $done++;
             } else {
                 webhook_event_set_outcome($eventId, 'ignored', 'reconcile: not a paid event');
