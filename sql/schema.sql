@@ -111,16 +111,17 @@ CREATE TABLE IF NOT EXISTS `pin_attempts` (
 SET FOREIGN_KEY_CHECKS = 1;
 
 INSERT IGNORE INTO `tickets` (`id`, `title`, `description`, `pricing_mode`, `sort_order`, `is_active`) VALUES
-(1, 'Regular Tickets', 'Access to the Beach House night — food, drinks, music, and vibes included.', 'tiered', 1, 1),
-(2, 'VIP Table of 5 · Dome', 'Private table with dome — elevated seating for your crew.', 'single', 2, 1),
-(3, 'VIP Table of 5 · Bigger Dome', 'Bigger dome experience — more presence, more room to host.', 'single', 3, 1);
+(1, 'Platinum Table', 'Premium Drink & Package', 'single', 1, 1),
+(2, 'Gold Table', 'Premium Drink & Package', 'single', 2, 1),
+(3, 'VIP', 'With Package', 'single', 3, 1),
+(4, 'Regular', 'With Package', 'single', 4, 1);
 
 INSERT INTO `ticket_prices` (`ticket_id`, `label`, `amount`, `sort_order`)
 SELECT * FROM (
-  SELECT 1 AS ticket_id, 'Guys' AS label, 100000.00 AS amount, 1 AS sort_order
-  UNION ALL SELECT 1, 'Girls', 70000.00, 2
-  UNION ALL SELECT 2, '', 1000000.00, 1
-  UNION ALL SELECT 3, '', 1200000.00, 1
+  SELECT 1 AS ticket_id, '' AS label, 1000000.00 AS amount, 1 AS sort_order
+  UNION ALL SELECT 2, '', 500000.00, 1
+  UNION ALL SELECT 3, '', 100000.00, 1
+  UNION ALL SELECT 4, '', 25000.00, 1
 ) AS seed
 WHERE NOT EXISTS (SELECT 1 FROM `ticket_prices` LIMIT 1);
 

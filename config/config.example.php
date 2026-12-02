@@ -4,7 +4,7 @@
  * config.php is gitignored — never commit live secrets.
  */
 return [
-    'app_name' => "Tee's Beach House Edition",
+    'app_name' => 'Fight Night with Kingdav',
     'app_url' => 'https://example.com', // no trailing slash
 
     // Fallback only — CSS/JS normally bust cache via filemtime in asset_url().
@@ -32,7 +32,7 @@ return [
 
     'mail' => [
         'from_email' => 'noreply@example.com',
-        'from_name' => "Tee's Beach House",
+        'from_name' => 'Fight Night with Kingdav',
         'admin_notify_email' => 'admin@example.com',
         // Optional SMTP (leave host empty to use PHP mail())
         'smtp_host' => '',

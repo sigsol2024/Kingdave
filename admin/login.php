@@ -33,7 +33,7 @@ if (request_method() === 'POST') {
 <body class="admin-body">
   <div class="admin-login-shell">
     <div class="admin-login-card">
-      <p class="admin-brand-kicker">Tee’s Beach House</p>
+      <p class="admin-brand-kicker">Fight Night with Kingdav</p>
       <h1>Admin sign in</h1>
       <p>Manage tickets, bookings, and gate access.</p>
       <?php if ($error): ?><div class="admin-alert admin-alert-error"><?= e($error) ?></div><?php endif; ?>

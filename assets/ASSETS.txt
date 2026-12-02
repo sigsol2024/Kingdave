@@ -1,0 +1,18 @@
+Fight Night with Kingdav — image assets
+
+Current optimized images (keep between 300–450 KB):
+- hero-arena.jpg         boxing arena / ring atmosphere
+- experience-gloves.jpg  gloves / experience band
+- event-beach.jpg        beach visual for The Event section
+- venue-palm-beach.jpg   palm beach venue visual
+
+Sponsor logos (cropped from event flyer):
+- sponsor-signature-solutions.png
+- sponsor-woodland-estates.png
+- sponsor-elite-branding.png
+- sponsor-kle-group.png
+
+Optional drops:
+- kingdav-portrait.jpg   Meet Kingdav portrait
+- kingdav-promo.jpg      optional event/promo visual (overrides gloves in event section)
+- sponsor-wiseman-boxing.png  if a Wiseman logo file is supplied

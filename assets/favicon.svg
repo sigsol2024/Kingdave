@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Fight Night with Kingdav">
+  <rect width="64" height="64" rx="10" fill="#050B20"/>
+  <path d="M10 34h44" stroke="#E50919" stroke-width="4"/>
+  <path d="M10 26h44" stroke="#086BFF" stroke-width="3" opacity=".85"/>
+  <text x="32" y="48" text-anchor="middle" fill="#C9CED8" font-family="Arial Black, Arial, sans-serif" font-size="14" font-weight="700">KD</text>
+</svg>

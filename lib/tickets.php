@@ -17,20 +17,27 @@ function tickets_all(bool $activeOnly = false): array
     return $tickets;
 }
 
-function ticket_card_drink_svg(): string
+/**
+ * Map ticket title to landing card skin + CTA label.
+ *
+ * @return array{class:string,cta:string}
+ */
+function ticket_card_presentation(string $title): array
 {
-    return <<<'SVG'
-<button class="float-drink" type="button" aria-label="Shake cocktail">
-  <svg class="drink drink--mini" viewBox="0 0 90 120">
-    <ellipse cx="45" cy="112" rx="18" ry="4" fill="rgba(0,0,0,0.15)"/>
-    <path d="M28 30h34l-5 70H33L28 30Z" fill="#ffb703"/>
-    <path d="M32 36h26l-3.5 52H35.5L32 36Z" fill="#fb8500"/>
-    <rect x="40" y="16" width="10" height="16" rx="2" fill="#fff6d8"/>
-    <path d="M36 18c6-10 18-10 24 2" stroke="#e91e8c" stroke-width="2.5" fill="none"/>
-    <circle cx="60" cy="18" r="5" fill="#e91e8c"/>
-  </svg>
-</button>
-SVG;
+    $key = strtolower(trim($title));
+    if (str_contains($key, 'platinum')) {
+        return ['class' => 'platinum', 'cta' => 'Book Platinum'];
+    }
+    if (str_contains($key, 'gold')) {
+        return ['class' => 'gold', 'cta' => 'Book Gold'];
+    }
+    if (preg_match('/\bvip\b/', $key)) {
+        return ['class' => 'vip', 'cta' => 'Get VIP Ticket'];
+    }
+    if (str_contains($key, 'regular')) {
+        return ['class' => 'regular', 'cta' => 'Get Regular Ticket'];
+    }
+    return ['class' => 'regular', 'cta' => 'Get Ticket'];
 }
 
 /**
@@ -49,11 +56,8 @@ function render_landing_ticket_cards(): string
     }
 
     $html = '';
-    foreach ($tickets as $index => $ticket) {
-        $featured = $index > 0 ? ' vip' : ' regular';
-        $featuredExtra = $index === 2 ? ' featured' : '';
-        $btnClass = $index === 0 ? 'btn btn-primary' : 'btn btn-magenta';
-        $btnLabel = $index === 0 ? 'Reserve' : 'Book Now';
+    foreach ($tickets as $ticket) {
+        $presentation = ticket_card_presentation((string) $ticket['title']);
         $bookUrl = app_url('book.php?ticket_id=' . (int) $ticket['id']);
 
         $prices = $ticket['prices'] ?? [];
@@ -69,12 +73,12 @@ function render_landing_ticket_cards(): string
             $pricesHtml = '<span class="price">' . e($display) . '</span>';
         }
 
-        $html .= '<article class="ticket-panel' . $featured . $featuredExtra . '">'
-            . ticket_card_drink_svg()
+        $html .= '<article class="ticket-panel ticket-' . e($presentation['class']) . '">'
+            . '<p class="ticket-tier">' . e(strtoupper((string) $ticket['title'])) . '</p>'
             . '<h3>' . e((string) $ticket['title']) . '</h3>'
             . '<p class="ticket-note">' . e((string) ($ticket['description'] ?? '')) . '</p>'
             . $pricesHtml
-            . '<a class="' . $btnClass . '" href="' . e($bookUrl) . '">' . e($btnLabel) . '</a>'
+            . '<a class="btn btn-ticket" href="' . e($bookUrl) . '">' . e($presentation['cta']) . '</a>'
             . '</article>';
     }
 

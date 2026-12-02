@@ -2,330 +2,269 @@
 declare(strict_types=1);
 require_once __DIR__ . '/lib/bootstrap.php';
 $ticketCardsHtml = render_landing_ticket_cards();
+$appName = (string) config('app_name', 'Fight Night with Kingdav');
+$ogImage = asset_url('assets/og-fight-night.svg');
+$hasPortrait = is_file(__DIR__ . '/assets/kingdav-portrait.jpg');
+$hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tee's Beach House Edition — Temi Presents</title>
-  <meta name="description" content="Tee's Beach House Edition — exclusive beachfront experience at Love Beach, Eleko Lagos. 11 December 2026, 8PM till dawn. Music, food, drinks, games and vibes." />
+  <title>Fight Night with Kingdav | December 20, 2026 | Lagos</title>
+  <meta name="description" content="Join Fight Night with Kingdav, powered by Wiseman Boxing, on December 20, 2026, at Mopo Palm Beach, Lagos. Explore ticket packages and secure your place." />
+  <meta property="og:title" content="Fight Night with Kingdav | December 20, 2026 | Lagos" />
+  <meta property="og:description" content="Join Fight Night with Kingdav, powered by Wiseman Boxing, on December 20, 2026, at Mopo Palm Beach, Lagos. Explore ticket packages and secure your place." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="<?= e($ogImage) ?>" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fight Night with Kingdav | December 20, 2026 | Lagos" />
+  <meta name="twitter:description" content="Join Fight Night with Kingdav, powered by Wiseman Boxing, on December 20, 2026, at Mopo Palm Beach, Lagos." />
+  <meta name="twitter:image" content="<?= e($ogImage) ?>" />
+  <link rel="icon" href="<?= e(asset_url('assets/favicon.svg')) ?>" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="<?= e(asset_url('styles.css')) ?>" />
 </head>
 <body>
-  <header class="site-nav">
-    <a class="nav-brand" href="#top">Tee's Beach House</a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#details">Details</a>
-      <a href="#includes">Includes</a>
+  <header class="site-nav" data-nav>
+    <a class="nav-brand" href="#top">KINGDAV <em>FIGHT NIGHT</em></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+      <span class="sr-only">Menu</span>
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="primary-nav" aria-label="Primary" data-nav-panel>
+      <a href="#top">Home</a>
+      <a href="#kingdav">Kingdav</a>
+      <a href="#event">Event</a>
       <a href="#tickets">Tickets</a>
-      <a href="#policies">Policies</a>
-      <a href="#terms">Terms</a>
-      <a class="nav-cta" href="tel:08087791773">Reserve</a>
+      <a href="#venue">Venue</a>
+      <a class="nav-cta" href="#tickets">Get Tickets</a>
     </nav>
   </header>
 
   <main id="top">
-    <section class="hero" aria-label="Event hero">
+    <section class="hero" aria-label="Fight Night hero">
       <div class="hero-media" aria-hidden="true">
-        <img
-          src="assets/hero-beach-opt.jpg"
-          alt=""
-          class="hero-image"
-        />
+        <img class="hero-image" src="<?= e(asset_url('assets/hero-arena.jpg')) ?>" alt="" width="1920" height="1080" />
         <div class="hero-wash"></div>
       </div>
 
-      <div class="float-prop float-prop--hero-right" aria-hidden="true">
-        <svg class="drink drink--coco" viewBox="0 0 140 150" role="img">
-          <ellipse cx="70" cy="138" rx="34" ry="7" fill="rgba(0,0,0,0.16)"/>
-          <ellipse cx="70" cy="98" rx="40" ry="34" fill="#6b3f24"/>
-          <ellipse cx="70" cy="92" rx="32" ry="26" fill="#f7efe0"/>
-          <ellipse cx="70" cy="88" rx="28" ry="20" fill="#fff8ea"/>
-          <path d="M58 70c4-18 20-22 28-8" stroke="#ff4fa3" stroke-width="3" fill="none"/>
-          <circle cx="88" cy="60" r="8" fill="#ff4fa3"/>
-          <rect x="66" y="40" width="4" height="36" rx="2" fill="#f0c43a"/>
-          <path d="M48 78c-8-2-14 8-8 14" stroke="#2f9e44" stroke-width="3" fill="none"/>
-          <ellipse cx="42" cy="76" rx="9" ry="4" fill="#3ecf5a"/>
-          <circle cx="58" cy="96" r="3" fill="#ffb703"/>
-          <circle cx="78" cy="100" r="2.5" fill="#e91e8c"/>
-          <circle cx="68" cy="108" r="2" fill="#2a9d8f"/>
-        </svg>
-      </div>
-
-      <div class="float-prop float-prop--hero-corner" aria-hidden="true">
-        <svg class="drink drink--cola" viewBox="0 0 120 160" role="img">
-          <ellipse cx="60" cy="148" rx="28" ry="6" fill="rgba(0,0,0,0.18)"/>
-          <path d="M38 48h44l-6 92H44L38 48Z" fill="#f4c14a"/>
-          <path d="M42 56h36l-4.5 70H46.5L42 56Z" fill="#ff7a3d"/>
-          <path d="M46 64h28l-2 18H48L46 64Z" fill="rgba(255,255,255,0.25)"/>
-          <rect x="52" y="28" width="16" height="22" rx="3" fill="#fff6d8"/>
-          <path d="M48 30c8-14 24-14 32 2" stroke="#ff4fa3" stroke-width="3" fill="none"/>
-          <circle cx="80" cy="30" r="7" fill="#ff4fa3"/>
-          <path d="M34 70c10-4 18 6 12 14" stroke="#2f9e44" stroke-width="3" fill="none"/>
-          <ellipse cx="34" cy="68" rx="8" ry="4" fill="#3ecf5a" transform="rotate(-20 34 68)"/>
-        </svg>
-      </div>
-
-      <div class="hero-content">
-        <p class="hero-presenter">Temi Presents</p>
-        <h1 class="hero-brand">
-          <span class="brand-script">Tee's</span>
-          <span class="brand-title">Beach House</span>
-          <span class="brand-edition">Edition</span>
+      <div class="hero-shell">
+        <p class="hero-presented">Powered by Wiseman Boxing</p>
+        <h1>
+          <span class="hero-line hero-line--soft">Fight Night</span>
+          <span class="hero-line hero-line--hard">with Kingdav</span>
         </h1>
-        <p class="hero-support">An exclusive beachfront night — music, food, drinks, games and beautiful people.</p>
+        <p class="hero-motto">The Fight. The Passion. The Legacy.</p>
+        <p class="hero-lead">An unforgettable night of boxing, entertainment and championship energy as Kingdav steps into the ring.</p>
+
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#tickets">Get Your Spot</a>
-          <a class="btn btn-ghost" href="tel:08087791773">Call to Enquire</a>
+          <a class="btn btn-primary" href="#tickets">Get Your Ticket</a>
+          <a class="btn btn-ghost" href="#event">Explore the Event</a>
+        </div>
+
+        <div class="hero-bar" aria-label="Event details">
+          <div><span>Date</span><strong>20 Dec 2026</strong></div>
+          <div><span>Time</span><strong>4:00 PM</strong></div>
+          <div><span>Venue</span><strong>Mopo Palm Beach, Lagos</strong></div>
+        </div>
+
+        <div class="countdown" data-countdown="2026-12-20T16:00:00+01:00" aria-label="Countdown to Fight Night">
+          <div class="countdown-item"><span data-days>00</span><small>Days</small></div>
+          <div class="countdown-item"><span data-hours>00</span><small>Hours</small></div>
+          <div class="countdown-item"><span data-mins>00</span><small>Mins</small></div>
+          <div class="countdown-item"><span data-secs>00</span><small>Secs</small></div>
         </div>
       </div>
     </section>
 
-    <section class="section details light" id="details">
-      <div class="palm-deco palm-deco--left" aria-hidden="true"></div>
-      <div class="palm-deco palm-deco--right" aria-hidden="true"></div>
-      <div class="section-inner">
-        <p class="eyebrow">The Night</p>
-        <h2 class="section-title">Come for the beach.<br />Stay for the vibes.</h2>
-        <p class="section-lede">Tee's Beach House Edition is an exclusive beachfront experience bringing together good music, great food, refreshing drinks, exciting games and beautiful people. Come ready to relax, connect, dance and create unforgettable memories.</p>
-
-        <ul class="fact-row">
-          <li class="fact">
-            <span class="fact-label">When</span>
-            <span class="fact-value">11 December 2026</span>
-            <span class="fact-meta">8PM till dawn</span>
-          </li>
-          <li class="fact">
-            <span class="fact-label">Where</span>
-            <span class="fact-value">Love Beach</span>
-            <span class="fact-meta">Eleko, Lagos</span>
-          </li>
-          <li class="fact">
-            <span class="fact-label">Hosted by</span>
-            <span class="fact-value">Temi</span>
-            <span class="fact-meta">Beach House Edition</span>
-          </li>
-        </ul>
+    <section class="section section-kingdav" id="kingdav">
+      <div class="section-inner kingdav-grid">
+        <figure class="kingdav-photo">
+          <?php if ($hasPortrait): ?>
+            <img src="<?= e(asset_url('assets/kingdav-portrait.jpg')) ?>" alt="Kingdav" width="720" height="900" loading="lazy" />
+          <?php else: ?>
+            <div class="photo-slot" role="img" aria-label="Kingdav portrait placeholder">
+              <span>KINGDAV</span>
+              <small>Add assets/kingdav-portrait.jpg</small>
+            </div>
+          <?php endif; ?>
+        </figure>
+        <div class="kingdav-copy">
+          <p class="kicker">Meet Kingdav</p>
+          <h2>
+            <span class="title-main">Born to fight.<br />Driven to win.</span>
+            <span class="title-sub">Destined for greatness.</span>
+          </h2>
+          <p class="pull">Kingdav — The Fight. The Passion. The Legacy.</p>
+          <div class="bio">
+            <p>Kingdav is more than a boxer; he is a symbol of courage, discipline, determination and the relentless pursuit of greatness.</p>
+            <p>Driven by passion and fuelled by an unbreakable fighting spirit, Kingdav steps into the ring with one mission: to make every fight count.</p>
+            <p>His journey represents hard work, resilience and the belief that champions are not made by chance but through sacrifice, consistency and an unyielding desire to succeed.</p>
+            <p>With a bold personality, commanding presence and passion for entertainment, Kingdav brings excitement beyond the ring. He represents the spirit of a fighter who refuses to give up, embraces every challenge and inspires others to chase their dreams fearlessly.</p>
+            <p>Every punch tells a story. Every fight builds a legacy.</p>
+          </div>
+          <p class="stamp">No Fear. No Limits. No Retreat.</p>
+        </div>
       </div>
     </section>
 
-    <section class="section includes photo-band" id="includes">
-      <div class="photo-band-media" aria-hidden="true">
-        <img
-          src="assets/includes-beach-opt.jpg"
-          alt=""
-        />
-        <div class="photo-band-wash"></div>
-      </div>
-      <div class="section-inner">
-        <p class="eyebrow on-photo">Ticket Includes</p>
-        <h2 class="section-title on-photo">Everything you need<br />for the night.</h2>
-
-        <ul class="include-grid">
-          <li class="include-item">
-            <span class="include-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M4 10h16v2H4v-2Zm2 4h4v6H6v-6Zm8 0h4v6h-4v-6ZM8 4l2 4h4l2-4H8Z" fill="currentColor"/></svg>
-            </span>
-            <h3>Food &amp; Drinks</h3>
-            <p>A full night of flavors and pours — no chasing extras on the sand.</p>
-          </li>
-          <li class="include-item">
-            <span class="include-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M9 18V6l12-2v12" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="18" r="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="16" r="2.5" stroke="currentColor" stroke-width="1.6"/></svg>
-            </span>
-            <h3>Good Music</h3>
-            <p>Sound that carries from the shoreline to the dancefloor till dawn.</p>
-          </li>
-          <li class="include-item">
-            <span class="include-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M7 8h10v8H7V8Zm-3 2H2v4h2v-4Zm18 0h-2v4h2v-4Z" stroke="currentColor" stroke-width="1.6"/></svg>
-            </span>
-            <h3>Games</h3>
-            <p>Playful moments between sets — keep the energy moving all night.</p>
-          </li>
-          <li class="include-item">
-            <span class="include-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M12 5v14M5 12h14M7.5 7.5l9 9M16.5 7.5l-9 9" stroke="currentColor" stroke-width="1.2"/></svg>
-            </span>
-            <h3>Unmatched Vibes</h3>
-            <p>The reason people stay after midnight — atmosphere you feel.</p>
-          </li>
-        </ul>
+    <section class="section section-event" id="event">
+      <div class="section-inner event-layout">
+        <div class="event-copy">
+          <p class="kicker">The Event</p>
+          <h2>One night. One ring.<br />Unforgettable energy.</h2>
+          <p>Get ready for Fight Night with Kingdav, powered by Wiseman Boxing. Join fight enthusiasts, supporters, VIP guests and entertainment lovers for a night built around courage, discipline and the fighting spirit.</p>
+          <ul class="event-facts">
+            <li><span>Event</span><strong>Fight Night with Kingdav</strong></li>
+            <li><span>Promoter</span><strong>Wiseman Boxing</strong></li>
+            <li><span>Date</span><strong>December 20, 2026</strong></li>
+            <li><span>Time</span><strong>4:00 PM</strong></li>
+            <li><span>Venue</span><strong>No. 2 Medallion, Mopo Palm Beach, Lagos</strong></li>
+          </ul>
+        </div>
+        <figure class="event-visual">
+          <?php if ($hasPromo): ?>
+            <img src="<?= e(asset_url('assets/kingdav-promo.jpg')) ?>" alt="" loading="lazy" />
+          <?php else: ?>
+            <img src="<?= e(asset_url('assets/event-beach.jpg')) ?>" alt="Palm trees and beach houses by the shore" width="1600" height="1200" loading="lazy" />
+          <?php endif; ?>
+        </figure>
       </div>
     </section>
 
-    <section class="section tickets sand" id="tickets">
+    <section class="section section-tickets" id="tickets">
       <div class="section-inner">
-        <p class="eyebrow dark">Tickets &amp; Tables</p>
-        <h2 class="section-title dark">Secure your spot early.</h2>
-        <p class="section-lede dark">Regular tickets and exclusive table packages. Bookings are subject to availability — reserve early.</p>
+        <div class="tickets-head">
+          <div>
+            <p class="kicker">Tickets</p>
+            <h2>Choose your Fight Night experience</h2>
+          </div>
+          <p class="tickets-intro">Secure your place for an unforgettable night of boxing and entertainment. Prices update live from the booking system.</p>
+        </div>
 
         <div class="ticket-layout" id="ticket-layout" data-tickets-root data-tickets-ready="1">
           <?= $ticketCardsHtml ?>
         </div>
 
-        <aside class="ticket-notice" role="note">
-          <p class="ticket-notice-label">Important ticket notice</p>
-          <p>Regular ticket categories are gender-specific, and all tickets will be verified at the event venue upon arrival. Guests are expected to book the ticket that corresponds with their gender. Any discrepancies will be subject to verification and the applicable ticket price difference must be paid before entry.</p>
+        <aside class="ticket-help" id="contact">
+          <div>
+            <h3>Need help with a reservation?</h3>
+            <p>Call the team directly for tables and group bookings.</p>
+          </div>
+          <div class="ticket-help-phones">
+            <a href="tel:08164279387">0816 427 9387</a>
+            <a href="tel:08036714095">0803 671 4095</a>
+          </div>
         </aside>
       </div>
     </section>
 
-    <section class="section policies light" id="policies">
-      <div class="section-inner">
-        <p class="eyebrow">Booking policies</p>
-        <h2 class="section-title">Read before you reserve.</h2>
-        <p class="section-lede">Clear rules so your booking and entry stay smooth.</p>
+    <section class="section section-experience" id="experience">
+      <div class="experience-media" aria-hidden="true">
+        <img src="<?= e(asset_url('assets/experience-gloves.jpg')) ?>" alt="" loading="lazy" />
+        <div class="experience-wash"></div>
+      </div>
+      <div class="section-inner experience-panel">
+        <p class="kicker">The Experience</p>
+        <h2>More than a fight.<br />It’s an experience.</h2>
+        <p>Fight Night with Kingdav brings together the energy of boxing, the passion of supporters and the atmosphere of a major live event. Whether you’re ringside, at a premium table, or here to support Kingdav — this is a night to be part of.</p>
+      </div>
+    </section>
 
-        <ul class="policy-list">
+    <section class="section section-venue" id="venue">
+      <div class="venue-media" aria-hidden="true">
+        <img src="<?= e(asset_url('assets/venue-palm-beach.jpg')) ?>" alt="" loading="lazy" />
+        <div class="venue-wash"></div>
+      </div>
+      <div class="section-inner venue-panel">
+        <p class="kicker">Venue</p>
+        <h2>Where the action happens</h2>
+        <p class="venue-name"><?= e($appName) ?></p>
+        <ul class="venue-list">
+          <li>December 20, 2026</li>
+          <li>4:00 PM</li>
+          <li>No. 2 Medallion, Mopo Palm Beach, Lagos</li>
+        </ul>
+        <div class="venue-actions">
+          <a class="btn btn-primary" href="#tickets">Get Your Tickets Now</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=No.+2+Medallion+Mopo+Palm+Beach+Lagos" target="_blank" rel="noopener noreferrer">Get Directions</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-finale" id="finale">
+      <div class="section-inner finale-inner">
+        <h2>The ring is ready.<br />Are you?</h2>
+        <p>Be part of the excitement. Join Kingdav for a night of boxing, passion and unforgettable moments.</p>
+        <a class="btn btn-primary btn-lg" href="#tickets">Secure Your Ticket</a>
+      </div>
+    </section>
+
+    <section class="section section-sponsors" id="sponsors">
+      <div class="section-inner">
+        <p class="kicker">Supporters</p>
+        <h2 class="sponsors-title">Sponsors &amp; Partners</h2>
+        <ul class="sponsor-strip">
           <li>
-            <strong>Payment confirms your ticket</strong>
-            <span>Tickets are confirmed only after successful payment through our secure gateway. We never collect your card details on this site.</span>
+            <img src="<?= e(asset_url('assets/sponsor-signature-solutions.png')) ?>" alt="Signature Solutions" width="220" height="90" loading="lazy" />
           </li>
           <li>
-            <strong>No cancellation</strong>
-            <span>All sales are final. There is no cancellation policy once payment is completed.</span>
+            <img src="<?= e(asset_url('assets/sponsor-woodland-estates.png')) ?>" alt="Woodland Estates" width="270" height="90" loading="lazy" />
           </li>
           <li>
-            <strong>Non-transferable</strong>
-            <span>Tickets can’t be transferred. If you need help, call or text the reservations line directly.</span>
+            <img src="<?= e(asset_url('assets/sponsor-elite-branding.png')) ?>" alt="Elite Branding Limited" width="245" height="90" loading="lazy" />
           </li>
           <li>
-            <strong>Subject to availability</strong>
-            <span>Bookings are subject to availability, including limited exclusive table packages.</span>
+            <img src="<?= e(asset_url('assets/sponsor-kle-group.png')) ?>" alt="KLE Group" width="190" height="90" loading="lazy" />
+          </li>
+          <li class="is-partner">
+            <span class="sponsor-text-mark">Wiseman Boxing</span>
           </li>
         </ul>
       </div>
     </section>
-
-    <section class="section terms sand" id="terms">
-      <div class="section-inner">
-        <p class="eyebrow dark">Important event disclaimer</p>
-        <h2 class="section-title dark">Terms &amp; conditions</h2>
-        <p class="section-lede dark">By attending Tee's Beach House Edition, all guests agree to the following rules and regulations.</p>
-
-        <div class="terms-list">
-          <article class="terms-item">
-            <h3>1. Pool &amp; water safety</h3>
-            <ul>
-              <li>Swimming is at your own risk.</li>
-              <li>Guests must exercise caution around the pool and beach areas.</li>
-              <li>No pushing, rough play, running or dangerous behaviour around the pool.</li>
-              <li>Non-swimmers should stay out of the pool unless appropriate supervision is available.</li>
-              <li>Guests must follow all pool safety instructions provided by venue staff.</li>
-            </ul>
-          </article>
-
-          <article class="terms-item">
-            <h3>2. Fights &amp; disruptive behaviour</h3>
-            <ul>
-              <li>Fighting, harassment, bullying, threats and violence will not be tolerated.</li>
-              <li>Anyone involved in physical altercations or disruptive behaviour may be immediately removed from the event without a refund.</li>
-              <li>Weapons and dangerous objects are strictly prohibited.</li>
-            </ul>
-          </article>
-
-          <article class="terms-item">
-            <h3>3. Alcohol &amp; personal conduct</h3>
-            <ul>
-              <li>Drink responsibly and know your limits.</li>
-              <li>No underage drinking.</li>
-              <li>Guests are responsible for their actions and behaviour.</li>
-              <li>Anyone behaving dangerously or putting others at risk may be denied further access to the event.</li>
-            </ul>
-          </article>
-
-          <article class="terms-item">
-            <h3>4. Personal belongings</h3>
-            <ul>
-              <li>Guests are responsible for their phones, money, jewellery and other personal belongings.</li>
-              <li>The organisers will not be responsible for lost, stolen or unattended items.</li>
-            </ul>
-          </article>
-
-          <article class="terms-item">
-            <h3>5. Damage to property</h3>
-            <ul>
-              <li>Any guest who deliberately damages the venue, furniture, equipment or other property will be held responsible for the cost of repairs or replacement.</li>
-            </ul>
-          </article>
-
-          <article class="terms-item">
-            <h3>6. Respect &amp; decorum</h3>
-            <ul>
-              <li>Respect other guests, event staff and the venue.</li>
-              <li>Harassment, unwanted physical contact, discrimination and inappropriate behaviour will not be tolerated.</li>
-            </ul>
-          </article>
-
-          <article class="terms-item">
-            <h3>7. Emergencies &amp; safety</h3>
-            <ul>
-              <li>Guests must follow instructions from security personnel and venue management.</li>
-              <li>Report accidents, injuries or unsafe situations to event staff immediately.</li>
-              <li>In an emergency, follow the venue’s emergency procedures.</li>
-            </ul>
-          </article>
-
-          <article class="terms-item">
-            <h3>8. Organisers’ rights</h3>
-            <ul>
-              <li>The organisers reserve the right to refuse entry or remove any guest who violates these rules or poses a safety risk.</li>
-              <li>Attendance is subject to compliance with event rules and venue regulations.</li>
-            </ul>
-          </article>
-        </div>
-
-        <aside class="terms-ack" role="note">
-          <p>By purchasing a ticket or attending Tee's Beach House Edition, you acknowledge and agree to follow these rules.</p>
-          <p>Come ready to have fun, but please party responsibly.</p>
-          <p class="terms-ack-thanks">Thank you for choosing Tee's Beach House Edition.</p>
-        </aside>
-      </div>
-    </section>
-
-    <section class="section finale photo-band" id="reserve">
-      <div class="photo-band-media" aria-hidden="true">
-        <img
-          src="assets/shore-sunset-opt.jpg"
-          alt=""
-        />
-        <div class="photo-band-wash photo-band-wash--warm"></div>
-      </div>
-
-      <div class="float-prop float-prop--finale" aria-hidden="true">
-        <svg class="drink drink--cola" viewBox="0 0 120 160">
-          <ellipse cx="60" cy="148" rx="28" ry="6" fill="rgba(0,0,0,0.18)"/>
-          <path d="M38 48h44l-6 92H44L38 48Z" fill="#f4c14a"/>
-          <path d="M42 56h36l-4.5 70H46.5L42 56Z" fill="#ff7a3d"/>
-          <rect x="52" y="28" width="16" height="22" rx="3" fill="#fff6d8"/>
-          <path d="M48 30c8-14 24-14 32 2" stroke="#ff4fa3" stroke-width="3" fill="none"/>
-          <circle cx="80" cy="30" r="7" fill="#ff4fa3"/>
-        </svg>
-      </div>
-
-      <div class="section-inner finale-inner">
-        <p class="eyebrow on-photo">Enquiries &amp; Reservations</p>
-        <h2 class="section-title on-photo">Ready for Love Beach?</h2>
-        <p class="section-lede on-photo">Call or WhatsApp to lock tickets and VIP tables before spaces run out.</p>
-        <a class="phone-link" href="tel:08087791773">0808 779 1773</a>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="tel:08087791773">Call Now</a>
-          <a class="btn btn-ghost light-ghost" href="https://wa.me/2348087791773" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <footer class="site-footer">
-    <p>Temi Presents · Tee's Beach House Edition · 11.12.2026</p>
-    <p>Love Beach, Eleko Lagos</p>
+  <footer class="site-footer" id="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>Fight Night with Kingdav</strong>
+        <p>Powered by Wiseman Boxing.</p>
+      </div>
+      <div class="footer-meta">
+        <p>December 20, 2026 · 4:00 PM</p>
+        <p>No. 2 Medallion, Mopo Palm Beach, Lagos</p>
+      </div>
+      <div class="footer-contact">
+        <p>Enquiries &amp; Reservations</p>
+        <a href="tel:08164279387">0816 427 9387</a>
+        <a href="tel:08036714095">0803 671 4095</a>
+      </div>
+      <div class="footer-social">
+        <p>Follow Kingdav</p>
+        <div class="social-links">
+          <a href="https://www.instagram.com/davkingman" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 4.5A4.5 4.5 0 1 0 16.5 12 4.5 4.5 0 0 0 12 7.5zm0 7.2A2.7 2.7 0 1 1 14.7 12 2.7 2.7 0 0 1 12 14.7zM17.8 6.9a1.05 1.05 0 1 0 1.05 1.05A1.05 1.05 0 0 0 17.8 6.9z"/></svg>
+          </a>
+          <a href="https://www.facebook.com/share/19AX8mfDZw/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H7v3h3v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg>
+          </a>
+          <a href="https://www.tiktok.com/@kingdav22?_r=1&_t=ZS-9Bs9zzEjXzV" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 4c.5 1.8 1.7 3.2 3.5 3.7v2.4c-1.3-.1-2.5-.5-3.5-1.2v5.6c0 3.2-2.6 5.8-5.8 5.8S5 17.7 5 14.5 7.6 8.7 10.8 8.7c.3 0 .6 0 .9.1v2.6a3.2 3.2 0 0 0-.9-.1 3.2 3.2 0 1 0 3.2 3.2V4h2.5z"/></svg>
+          </a>
+          <a href="https://www.youtube.com/@kingdavsuperstar" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C17.9 5 12 5 12 5s-5.9 0-7.7.3A2.7 2.7 0 0 0 2.4 7.2 28.4 28.4 0 0 0 2 12a28.4 28.4 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9C6.1 19 12 19 12 19s5.9 0 7.7-.3a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 22 12a28.4 28.4 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12 10 15.2z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; <?= date('Y') ?> Fight Night with Kingdav. All rights reserved.</p>
   </footer>
 
-  <script src="<?= e(asset_url('script.js')) ?>"></script>
+  <script src="<?= e(asset_url('script.js')) ?>" defer></script>
 </body>
 </html>

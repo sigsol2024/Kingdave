@@ -139,7 +139,7 @@ ob_start();
     <?php if ($ticket): ?>
       <p><?= e((string) $ticket['description']) ?></p>
       <div class="alert" style="margin-top:1rem;">
-        Tickets are confirmed only after successful payment. Regular tickets are gender-specific and verified at the gate — book the option that matches your gender. No cancellations; tickets are non-transferable.
+        Tickets are confirmed only after successful payment. Please ensure your booking details are accurate — tickets are verified at the gate. No cancellations; tickets are non-transferable.
       </div>
     <?php endif; ?>
 

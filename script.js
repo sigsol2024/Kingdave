@@ -1,4 +1,6 @@
-const nav = document.querySelector(".site-nav");
+const nav = document.querySelector("[data-nav]");
+const navToggle = document.querySelector("[data-nav-toggle]");
+const navPanel = document.querySelector("[data-nav-panel]");
 
 const onScroll = () => {
   if (!nav) return;
@@ -8,10 +10,29 @@ const onScroll = () => {
 onScroll();
 window.addEventListener("scroll", onScroll, { passive: true });
 
+if (navToggle && nav && navPanel) {
+  navToggle.addEventListener("click", () => {
+    const open = !nav.classList.contains("is-open");
+    nav.classList.toggle("is-open", open);
+    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  navPanel.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      nav.classList.remove("is-open");
+      navToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+}
+
 const observeReveals = (root = document) => {
   const revealTargets = root.querySelectorAll(
-    ".section-title, .section-lede, .fact, .include-item, .ticket-panel, .phone-link, .eyebrow"
+    ".section h2, .ticket-panel, .kicker, .hero-bar div, .sponsor-strip li, .bio p, .event-facts li, .pull, .stamp"
   );
+  if (!("IntersectionObserver" in window)) {
+    revealTargets.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -20,51 +41,44 @@ const observeReveals = (root = document) => {
         observer.unobserve(entry.target);
       });
     },
-    { threshold: 0.18, rootMargin: "0px 0px -8% 0px" }
+    { threshold: 0.16, rootMargin: "0px 0px -6% 0px" }
   );
   revealTargets.forEach((el, index) => {
     el.classList.add("reveal");
-    el.style.transitionDelay = `${Math.min(index % 4, 3) * 80}ms`;
+    el.style.transitionDelay = `${Math.min(index % 4, 3) * 70}ms`;
     observer.observe(el);
   });
 };
 
 observeReveals();
 
-const bindShakes = (root = document) => {
-  const shakeTargets = root.querySelectorAll(".float-prop, .float-drink");
-  const triggerShake = (el) => {
-    el.classList.remove("is-shaking");
-    void el.offsetWidth;
-    el.classList.add("is-shaking");
+const countdownRoot = document.querySelector("[data-countdown]");
+if (countdownRoot) {
+  const target = new Date(countdownRoot.getAttribute("data-countdown") || "");
+  const daysEl = countdownRoot.querySelector("[data-days]");
+  const hoursEl = countdownRoot.querySelector("[data-hours]");
+  const minsEl = countdownRoot.querySelector("[data-mins]");
+  const secsEl = countdownRoot.querySelector("[data-secs]");
+
+  const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
+
+  const tick = () => {
+    if (Number.isNaN(target.getTime())) return;
+    const diff = Math.max(0, target.getTime() - Date.now());
+    const totalSecs = Math.floor(diff / 1000);
+    const days = Math.floor(totalSecs / 86400);
+    const hours = Math.floor((totalSecs % 86400) / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    const secs = totalSecs % 60;
+    if (daysEl) daysEl.textContent = pad(days);
+    if (hoursEl) hoursEl.textContent = pad(hours);
+    if (minsEl) minsEl.textContent = pad(mins);
+    if (secsEl) secsEl.textContent = pad(secs);
   };
-  shakeTargets.forEach((el) => {
-    if (el.dataset.shakeBound) return;
-    el.dataset.shakeBound = "1";
-    el.addEventListener("mouseenter", () => triggerShake(el));
-    el.addEventListener("focus", () => triggerShake(el));
-    el.addEventListener("click", () => triggerShake(el));
-    el.addEventListener("animationend", (event) => {
-      if (event.animationName === "shakeDrink") {
-        el.classList.remove("is-shaking");
-      }
-    });
-  });
-};
 
-bindShakes();
-
-const drinkSvg = `
-  <button class="float-drink" type="button" aria-label="Shake cocktail">
-    <svg class="drink drink--mini" viewBox="0 0 90 120">
-      <ellipse cx="45" cy="112" rx="18" ry="4" fill="rgba(0,0,0,0.15)"/>
-      <path d="M28 30h34l-5 70H33L28 30Z" fill="#ffb703"/>
-      <path d="M32 36h26l-3.5 52H35.5L32 36Z" fill="#fb8500"/>
-      <rect x="40" y="16" width="10" height="16" rx="2" fill="#fff6d8"/>
-      <path d="M36 18c6-10 18-10 24 2" stroke="#e91e8c" stroke-width="2.5" fill="none"/>
-      <circle cx="60" cy="18" r="5" fill="#e91e8c"/>
-    </svg>
-  </button>`;
+  tick();
+  setInterval(tick, 1000);
+}
 
 const escapeHtml = (value) =>
   String(value)
@@ -73,12 +87,17 @@ const escapeHtml = (value) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const renderTicketCard = (ticket, index) => {
-  const featured = index > 0 ? " vip" : " regular";
-  const featuredExtra = index === 2 ? " featured" : "";
-  const btnClass = index === 0 ? "btn btn-primary" : "btn btn-magenta";
-  const btnLabel = index === 0 ? "Reserve" : "Book Now";
+const ticketPresentation = (title) => {
+  const key = String(title || "").toLowerCase();
+  if (key.includes("platinum")) return { className: "platinum", cta: "Book Platinum" };
+  if (key.includes("gold")) return { className: "gold", cta: "Book Gold" };
+  if (/\bvip\b/.test(key)) return { className: "vip", cta: "Get VIP Ticket" };
+  if (key.includes("regular")) return { className: "regular", cta: "Get Regular Ticket" };
+  return { className: "regular", cta: "Get Ticket" };
+};
 
+const renderTicketCard = (ticket) => {
+  const presentation = ticketPresentation(ticket.title);
   let pricesHtml = "";
   if (ticket.pricing_mode === "tiered" && ticket.prices.length > 1) {
     pricesHtml = `<div class="price-split">${ticket.prices
@@ -94,19 +113,18 @@ const renderTicketCard = (ticket, index) => {
     pricesHtml = `<span class="price">${escapeHtml(display)}</span>`;
   }
 
-  return `<article class="ticket-panel${featured}${featuredExtra}">
-    ${drinkSvg}
+  return `<article class="ticket-panel ticket-${presentation.className}">
+    <p class="ticket-tier">${escapeHtml(String(ticket.title || "").toUpperCase())}</p>
     <h3>${escapeHtml(ticket.title)}</h3>
     <p class="ticket-note">${escapeHtml(ticket.description || "")}</p>
     ${pricesHtml}
-    <a class="${btnClass}" href="${escapeHtml(ticket.book_url)}">${btnLabel}</a>
+    <a class="btn btn-ticket" href="${escapeHtml(ticket.book_url)}">${escapeHtml(presentation.cta)}</a>
   </article>`;
 };
 
 const loadTickets = async () => {
   const root = document.querySelector("[data-tickets-root]");
   if (!root) return;
-  // Already server-rendered by index.php — don't wipe with a hung fetch.
   if (root.getAttribute("data-tickets-ready") === "1" && root.querySelector(".ticket-panel")) {
     return;
   }
@@ -131,7 +149,6 @@ const loadTickets = async () => {
     root.innerHTML = tickets.map(renderTicketCard).join("");
     root.setAttribute("data-tickets-ready", "1");
     observeReveals(root);
-    bindShakes(root);
   } catch (err) {
     if (!root.querySelector(".ticket-panel")) {
       root.innerHTML = `<p class="ticket-note" style="grid-column:1/-1;">Unable to load live ticket prices. Please refresh or try again shortly.</p>`;

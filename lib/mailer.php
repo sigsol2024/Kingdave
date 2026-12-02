@@ -20,7 +20,7 @@ function send_booking_emails(array $booking): void
     if (empty($fresh['buyer_notified_at'])) {
         $ok = send_html_mail(
             (string) $fresh['email'],
-            'Your Beach House ticket — ' . $fresh['reference'],
+            'Your Fight Night ticket — ' . $fresh['reference'],
             render_email_template('buyer-booking', ['booking' => $fresh])
         );
         if ($ok) {
@@ -52,8 +52,8 @@ function send_incomplete_booking_email(array $booking, string $kind = 'initial')
         : $resumeUrl;
 
     $subject = $kind === 'reminder'
-        ? 'Reminder: complete your Beach House booking — ' . $fresh['reference']
-        : 'Complete your Beach House booking — ' . $fresh['reference'];
+        ? 'Reminder: complete your Fight Night booking — ' . $fresh['reference']
+        : 'Complete your Fight Night booking — ' . $fresh['reference'];
 
     $ok = send_html_mail(
         (string) $fresh['email'],

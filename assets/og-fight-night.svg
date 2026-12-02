@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Fight Night with Kingdav">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050B20"/>
+      <stop offset="55%" stop-color="#08090D"/>
+      <stop offset="100%" stop-color="#07132E"/>
+    </linearGradient>
+    <radialGradient id="red" cx="20%" cy="30%" r="45%">
+      <stop offset="0%" stop-color="#E50919" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#E50919" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blue" cx="85%" cy="25%" r="40%">
+      <stop offset="0%" stop-color="#086BFF" stop-opacity=".45"/>
+      <stop offset="100%" stop-color="#086BFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#red)"/>
+  <rect width="1200" height="630" fill="url(#blue)"/>
+  <text x="80" y="180" fill="#C9CED8" font-family="Arial, sans-serif" font-size="28" letter-spacing="8">POWERED BY WISEMAN BOXING</text>
+  <text x="80" y="290" fill="#FFFFFF" font-family="Arial Black, Arial, sans-serif" font-size="92">FIGHT NIGHT</text>
+  <text x="80" y="390" fill="#F5B900" font-family="Arial Black, Arial, sans-serif" font-size="72">WITH KINGDAV</text>
+  <text x="80" y="480" fill="#C9CED8" font-family="Arial, sans-serif" font-size="32">DECEMBER 20, 2026 · MOPO PALM BEACH, LAGOS</text>
+</svg>
