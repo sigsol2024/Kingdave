@@ -18,7 +18,7 @@ if (!$booking || ($booking['status'] ?? '') !== 'paid' || empty($booking['ticket
       <p>This QR code is invalid, refunded, or the booking is not paid.</p>
     </div></section>
     <?php
-    render_layout('Invalid ticket', ob_get_clean());
+    render_layout('Invalid ticket', ob_get_clean(), ['body_class' => 'page-booking']);
     exit;
 }
 
@@ -136,4 +136,4 @@ ob_start();
   </div>
 </section>
 <?php
-render_layout('Ticket verification', ob_get_clean());
+render_layout('Ticket verification', ob_get_clean(), ['body_class' => 'page-booking']);

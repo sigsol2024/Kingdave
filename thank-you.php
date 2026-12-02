@@ -12,12 +12,15 @@ if (!$booking || $token === '' || !hash_equals((string) $booking['access_token']
     ob_start();
     ?>
     <section class="app-shell"><div class="app-card">
+      <p class="eyebrow">Booking</p>
       <h1>Booking not found</h1>
       <p>We could not find that booking. Check your email link or contact support.</p>
-      <a class="btn btn-primary" href="<?= e(app_url('index.php')) ?>">Back home</a>
+      <div class="form-actions">
+        <a class="btn btn-primary" href="<?= e(app_url('index.php')) ?>">Back home</a>
+      </div>
     </div></section>
     <?php
-    render_layout('Booking not found', ob_get_clean());
+    render_layout('Booking not found', ob_get_clean(), ['body_class' => 'page-booking']);
     exit;
 }
 
@@ -60,17 +63,17 @@ ob_start();
         <a class="btn btn-primary" href="<?= e(qr_download_endpoint($booking)) ?>">Download QR</a>
         <a class="btn btn-ghost" href="<?= e(app_url('index.php')) ?>">Back home</a>
       </div>
-      <p style="margin-top:1rem;color:rgba(247,239,217,0.7);font-size:0.9rem;">
+      <p style="margin-top:1rem;color:rgba(213,217,226,0.7);font-size:0.9rem;">
         A confirmation email was sent to <?= e($booking['email']) ?> with a link back to this page.
       </p>
     <?php else: ?>
       <p class="eyebrow">Payment</p>
-      <h1>Confirming your payment…</h1>
-      <div class="alert">
-        We’re verifying your payment with Bachs. This page will unlock your QR ticket once payment is confirmed.
-        Status: <span class="status-pill"><?= e($booking['status']) ?></span>
+      <h1>Confirming your payment</h1>
+      <div class="booking-verify" role="status">
+        <strong>Almost there</strong>
+        <p>We’re confirming your payment. Your QR ticket will appear here as soon as it clears — usually within a few seconds. This page refreshes automatically.</p>
+        <p>Reference: <?= e($booking['reference']) ?> · Status: <span class="status-pill"><?= e($booking['status']) ?></span></p>
       </div>
-      <p>Reference: <?= e($booking['reference']) ?></p>
       <div class="form-actions">
         <a class="btn btn-primary" href="<?= e(app_url('thank-you.php?ref=' . urlencode($ref) . '&token=' . urlencode($token))) ?>">Refresh status</a>
         <a class="btn btn-ghost" href="<?= e(app_url('index.php')) ?>">Home</a>
@@ -82,4 +85,4 @@ ob_start();
   </div>
 </section>
 <?php
-render_layout('Thank you', ob_get_clean());
+render_layout('Thank you', ob_get_clean(), ['body_class' => 'page-booking']);

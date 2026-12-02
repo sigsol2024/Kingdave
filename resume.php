@@ -19,7 +19,7 @@ if (!$booking || $token === '' || !hash_equals((string) $booking['access_token']
       <a class="btn btn-primary" href="<?= e(app_url('index.php#tickets')) ?>">View tickets</a>
     </div></section>
     <?php
-    render_layout('Booking not found', ob_get_clean());
+    render_layout('Booking not found', ob_get_clean(), ['body_class' => 'page-booking']);
     exit;
 }
 
@@ -81,7 +81,10 @@ ob_start();
     <p>Continue the booking you already started, or start over for this ticket.</p>
 
     <?php if ($cancelled): ?>
-      <div class="alert">Checkout was cancelled. You can continue payment below whenever you’re ready.</div>
+      <div class="booking-note" role="note">
+        <strong>Checkout cancelled</strong>
+        <p>No problem — you can continue payment below whenever you’re ready.</p>
+      </div>
     <?php endif; ?>
     <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
 
@@ -139,4 +142,4 @@ ob_start();
   </div>
 </section>
 <?php
-render_layout('Resume booking', ob_get_clean());
+render_layout('Resume booking', ob_get_clean(), ['body_class' => 'page-booking']);

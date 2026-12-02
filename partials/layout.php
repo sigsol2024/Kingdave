@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="<?= e(asset_url('styles.css')) ?>" />
   <link rel="stylesheet" href="<?= e(asset_url('app.css')) ?>" />
 </head>
-<body class="<?= e($bodyClass) ?>">
+<body class="<?= e(trim('app-page ' . $bodyClass)) ?>">
 <?php if ($showNav): ?>
   <header class="site-nav is-scrolled" data-nav>
     <a class="nav-brand" href="<?= e(app_url('index.php')) ?>">KINGDAV <em>FIGHT NIGHT</em></a>
