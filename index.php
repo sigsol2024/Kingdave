@@ -129,7 +129,7 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
           <?php if ($hasPromo): ?>
             <img src="<?= e(asset_url('assets/kingdav-promo.jpg')) ?>" alt="" loading="lazy" />
           <?php else: ?>
-            <img src="<?= e(asset_url('assets/event-ring.jpg')) ?>" alt="Boxing ring ready for fight night" width="1800" height="1200" loading="lazy" />
+            <img src="<?= e(asset_url('assets/event-ring.jpg')) ?>" alt="Boxing ring ready for fight night" loading="lazy" />
           <?php endif; ?>
         </figure>
       </div>
