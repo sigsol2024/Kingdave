@@ -8,7 +8,9 @@ $code = trim((string) ($_GET['code'] ?? $_POST['code'] ?? ''));
 $booking = $code !== '' ? booking_find_by_ticket_code($code) : null;
 $error = null;
 $notice = null;
+$noticeClass = 'success';
 $unlocked = false;
+$justAdmitted = false;
 
 if (!$booking || ($booking['status'] ?? '') !== 'paid' || empty($booking['ticket_code'])) {
     ob_start();
@@ -39,9 +41,14 @@ if (request_method() === 'POST') {
             try {
                 $didAdmit = booking_admit($booking);
                 $booking = booking_find_by_id((int) $booking['id']) ?? $booking;
-                $notice = $didAdmit
-                    ? 'Guest admitted. Entry is recorded for this ticket.'
-                    : 'This guest was already admitted earlier.';
+                $justAdmitted = $didAdmit;
+                if ($didAdmit) {
+                    $notice = 'Guest admitted. Entry is recorded for this ticket.';
+                    $noticeClass = 'success';
+                } else {
+                    $notice = 'This guest was already admitted earlier.';
+                    $noticeClass = 'info';
+                }
             } catch (Throwable $e) {
                 $error = $e->getMessage();
             }
@@ -85,8 +92,13 @@ ob_start();
     <?php else: ?>
       <h1>Guest ticket</h1>
 
-      <?php if ($admitted): ?>
-        <div class="alert error" role="status">
+      <?php if ($notice): ?><div class="alert <?= e($noticeClass) ?>" role="status"><?= e($notice) ?></div><?php endif; ?>
+      <?php if ($error): ?><div class="alert error" role="alert"><?= e($error) ?></div><?php endif; ?>
+
+      <?php if ($justAdmitted || $notice !== null): ?>
+        <?php /* Admit action result already shown above — avoid a second conflicting banner. */ ?>
+      <?php elseif ($admitted): ?>
+        <div class="alert info" role="status">
           <strong>Already admitted</strong><br />
           This QR was used for entry at <?= e((string) $booking['admitted_at']) ?>.
           Do not treat this as a fresh unused ticket. If the same guest stepped out, staff may still allow re-entry after confirming identity.
@@ -96,9 +108,6 @@ ob_start();
           Not admitted yet. Confirm the guest matches these details, then tap <strong>Admit guest</strong>.
         </div>
       <?php endif; ?>
-
-      <?php if ($notice): ?><div class="alert success"><?= e($notice) ?></div><?php endif; ?>
-      <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
 
       <table class="data">
         <tr><th>Full name</th><td><?= e($booking['full_name']) ?></td></tr>
