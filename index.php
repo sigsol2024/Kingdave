@@ -48,7 +48,7 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
   <main id="top">
     <section class="hero" aria-label="Fight Night hero">
       <div class="hero-media" aria-hidden="true">
-        <img class="hero-image" src="<?= e(asset_url('assets/hero-arena.jpg')) ?>" alt="" width="1920" height="1080" />
+        <img class="hero-image" src="<?= e(asset_url('assets/hero-kingdav.jpg')) ?>" alt="Kingdav" width="1800" height="1200" />
         <div class="hero-wash"></div>
       </div>
 
@@ -104,7 +104,6 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
             <p>Kingdav is more than a boxer; he is a symbol of courage, discipline, determination and the relentless pursuit of greatness.</p>
             <p>Driven by passion and fuelled by an unbreakable fighting spirit, Kingdav steps into the ring with one mission: to make every fight count.</p>
             <p>His journey represents hard work, resilience and the belief that champions are not made by chance but through sacrifice, consistency and an unyielding desire to succeed.</p>
-            <p>With a bold personality, commanding presence and passion for entertainment, Kingdav brings excitement beyond the ring. He represents the spirit of a fighter who refuses to give up, embraces every challenge and inspires others to chase their dreams fearlessly.</p>
             <p>Every punch tells a story. Every fight builds a legacy.</p>
           </div>
           <p class="stamp">No Fear. No Limits. No Retreat.</p>
@@ -130,7 +129,7 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
           <?php if ($hasPromo): ?>
             <img src="<?= e(asset_url('assets/kingdav-promo.jpg')) ?>" alt="" loading="lazy" />
           <?php else: ?>
-            <img src="<?= e(asset_url('assets/event-beach.jpg')) ?>" alt="Palm trees and beach houses by the shore" width="1600" height="1200" loading="lazy" />
+            <img src="<?= e(asset_url('assets/event-ring.jpg')) ?>" alt="Boxing ring ready for fight night" width="1800" height="1200" loading="lazy" />
           <?php endif; ?>
         </figure>
       </div>
@@ -197,6 +196,10 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
     </section>
 
     <section class="section section-finale" id="finale">
+      <div class="finale-media" aria-hidden="true">
+        <img src="<?= e(asset_url('assets/finale-kingdav.jpg')) ?>" alt="" loading="lazy" />
+        <div class="finale-wash"></div>
+      </div>
       <div class="section-inner finale-inner">
         <h2>The ring is ready.<br />Are you?</h2>
         <p>Be part of the excitement. Join Kingdav for a night of boxing, passion and unforgettable moments.</p>
