@@ -27,6 +27,7 @@ $adminEntryScripts = [
     'bookings.php',
     'booking.php',
     'tickets.php',
+    'settings.php',
     'gate-pin.php',
 ];
 

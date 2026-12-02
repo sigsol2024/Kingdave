@@ -16,6 +16,7 @@ const ADMIN_ENTRY_SCRIPTS = [
     'bookings.php',
     'booking.php',
     'tickets.php',
+    'settings.php',
     'gate-pin.php',
 ];
 
