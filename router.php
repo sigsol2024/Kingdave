@@ -30,9 +30,7 @@ $adminEntryScripts = [
     'gate-pin.php',
 ];
 
-// Direct /admin/*.php is allowed while admin_require_obscure_path is false.
-// (PHP enforce_admin_entry_path still applies when obscure mode is enabled.)
-
+// Peach-style: /admin/*.php is allowed. Optional obscure stubs still work if present.
 if ($adminPath !== '' && preg_match('/^[a-z0-9]{24,64}$/', $adminPath)) {
     $prefix = '/' . $adminPath;
     if ($path === $prefix || str_starts_with($path, $prefix . '/')) {

@@ -48,13 +48,13 @@ return [
     // Cron / maintenance auth (header X-Cron-Key or POST/GET key). Separate from setup_key.
     'cron_key' => 'change-me-to-a-different-long-random-string',
 
-    // Obscure admin URL segment: 24–64 chars [a-z0-9]. Used when obscure mode is on.
-    'admin_path' => 'replacewith24charlowercasexx',
-
-    // Simple admin entry PIN (digits). Unlocks the login form only — does not replace password.
+    // Admin entry PIN (digits) — same idea as Peach Aviary ADMIN_PIN.
+    // Unlocks the login form only; email/password still required after.
     'admin_entry_pin' => '123456',
 
-    // false = use /admin/login.php (easiest). true = only /{admin_path}/… after server rewrite is live.
+    // Optional: obscure URL. Keep false for simple /admin/login.php (recommended).
+    // If true, set admin_path and run: php tools/sync-admin-gate.php
+    'admin_path' => 'replacewith24charlowercasexx',
     'admin_require_obscure_path' => false,
 
     // Reserved for future HMAC link signing; booking access uses opaque access_token today.

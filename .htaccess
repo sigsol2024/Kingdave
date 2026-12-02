@@ -1,25 +1,17 @@
 DirectoryIndex index.php index.html
 Options -Indexes
 
-# Admin obscure-path rewrite (optional until admin_require_obscure_path is true).
-# Keep this slug in sync with config.php admin_path.
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-
-  # Optional secret URL (works alongside /admin/ while obscure mode is off).
-  RewriteRule ^fdb5adce65f084a1206dc9a2/?$ admin/index.php [L,QSA,E=ADMIN_GATE:1]
-  RewriteRule ^fdb5adce65f084a1206dc9a2/(index|login|logout|bookings|booking|tickets|gate-pin)\.php$ admin/$1.php [L,QSA,E=ADMIN_GATE:1]
-</IfModule>
+# Peach-style: /admin/login.php is the admin entry (PIN + password).
+# Optional obscure path stubs from tools/sync-admin-gate.php can still be used
+# if you later set admin_require_obscure_path => true.
 
 <IfModule mod_headers.c>
-  # HTML/PHP must revalidate so browsers pick up new asset ?v= tokens after deploy.
   <FilesMatch "\.(php|html?)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"
   </FilesMatch>
 
-  # Static files are cache-busted via asset_url(?v=mtime-deploy). Safe to cache hard.
   <FilesMatch "\.(css|js|jpg|jpeg|png|gif|webp|svg|ico|woff2?)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>

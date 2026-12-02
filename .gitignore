@@ -6,6 +6,10 @@ package-lock.json
 # Secrets / local-only bootstrap
 config/config.php
 setup-admin.php
+.admin-gate-path
+
+# Generated obscure admin folder (recreate with: php tools/sync-admin-gate.php)
+# sync-admin-gate.php also appends /{admin_path}/ when it runs
 
 # OS / editor junk
 .DS_Store
@@ -13,3 +17,4 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+/fdb5adce65f084a1206dc9a2/
