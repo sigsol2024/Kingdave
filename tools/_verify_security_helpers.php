@@ -42,8 +42,17 @@ check('SUCCEEDED uses amount not settlement', $a2 === '75000.00');
 check('admin_path valid', admin_path_is_valid());
 check('admin_url uses secret path', str_contains(admin_url('login.php'), '/' . admin_path_slug() . '/login.php'));
 check('admin_url strips admin/ prefix', str_contains(admin_url('admin/index.php'), '/' . admin_path_slug() . '/index.php'));
-check('PIN 2468 verifies', admin_entry_pin_verify('2468'));
-check('Wrong PIN rejected', !admin_entry_pin_verify('0000'));
+check('entry allowlist accepts login.php', admin_entry_script_allowed('login.php'));
+check('entry allowlist rejects _layout.php', !admin_entry_script_allowed('_layout.php'));
+
+// Optional: set ADMIN_VERIFY_PIN to exercise password_verify against local config.
+$verifyPin = getenv('ADMIN_VERIFY_PIN');
+if (is_string($verifyPin) && $verifyPin !== '') {
+    check('configured PIN verifies', admin_entry_pin_verify($verifyPin));
+    check('wrong PIN rejected', !admin_entry_pin_verify('000000'));
+} else {
+    echo "SKIP PIN verify (set ADMIN_VERIFY_PIN to enable)\n";
+}
 
 check('paid webhook SUCCEEDED', bachs_webhook_indicates_paid('collection.succeeded', ['status' => 'SUCCEEDED']));
 check('paid webhook OVERPAID', bachs_webhook_indicates_paid('collection.succeeded', ['status' => 'OVERPAID']));
@@ -57,5 +66,20 @@ check(
         && isset($migration['up'])
         && is_callable($migration['up'])
 );
+
+$gateMigration = require dirname(__DIR__) . '/database/auto-migrations/2026_04_02_110000_admin_gate_attempts.php';
+check(
+    'admin gate attempts migration uses array format',
+    is_array($gateMigration)
+        && !empty($gateMigration['id'])
+        && isset($gateMigration['up'])
+        && is_callable($gateMigration['up'])
+);
+
+// Spoof headers must not unlock the gate by themselves.
+$_SERVER['REQUEST_URI'] = '/admin/login.php';
+$_SERVER['HTTP_X_ORIGINAL_URI'] = '/' . admin_path_slug() . '/login.php';
+unset($_SERVER['ADMIN_GATE'], $_SERVER['REDIRECT_ADMIN_GATE'], $_SERVER['REDIRECT_URL'], $_SERVER['REDIRECT_URI']);
+check('X-Original-URI alone does not unlock admin path', !admin_request_uses_secret_path());
 
 exit($fail > 0 ? 1 : 0);

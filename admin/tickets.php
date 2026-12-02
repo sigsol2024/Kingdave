@@ -9,7 +9,10 @@ $message = flash('ok');
 $error = null;
 $formState = null;
 
-if (request_method() === 'POST' && verify_csrf($_POST['_csrf'] ?? null)) {
+if (request_method() === 'POST') {
+    if (!verify_csrf($_POST['_csrf'] ?? null)) {
+        $error = 'Invalid session. Please try again.';
+    } else {
     $action = post_string('action');
     try {
         if ($action === 'delete') {
@@ -97,6 +100,7 @@ if (request_method() === 'POST' && verify_csrf($_POST['_csrf'] ?? null)) {
                 'amount' => (string) $amount,
             ];
         }
+    }
     }
 }
 

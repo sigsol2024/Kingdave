@@ -3,7 +3,7 @@
  * Copy this file to config.php on the server and fill in real values.
  * config.php is gitignored — never commit live secrets.
  *
- * Generate admin_entry_pin_hash (4+ digit PIN):
+ * Generate admin_entry_pin_hash (use a 6–12 digit PIN):
  *   php -r "echo password_hash('YOUR_PIN', PASSWORD_DEFAULT), PHP_EOL;"
  *
  * Generate admin_path (24+ lowercase alphanumeric), e.g.:
@@ -55,7 +55,8 @@ return [
     'admin_path' => 'replacewith24charlowercasexx',
 
     // bcrypt hash of the admin entry PIN (unlocks login form only; does not replace password).
-    'admin_entry_pin_hash' => '$2y$10$replaceWithPasswordHashOfYourPinxxxxxxxxxxxx',
+    // Leave empty until you paste a real password_hash() result (must be a full $2y$… string).
+    'admin_entry_pin_hash' => '',
 
     // Reserved for future HMAC link signing; booking access uses opaque access_token today.
     'app_secret' => 'change-me-to-another-long-random-string',

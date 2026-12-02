@@ -1,6 +1,6 @@
 <?php
 /** @var array $booking */
-$thankYou = admin_url('booking.php?id=' . (int) $booking['id']);
+// Do not embed admin_url() here ? that would leak the obscure admin_path via email.
 ?>
 <!DOCTYPE html>
 <html>
@@ -24,8 +24,9 @@ $thankYou = admin_url('booking.php?id=' . (int) $booking['id']);
             <tr><td style="color:#E50919;">Amount</td><td style="color:#F5B900;">?<?= e(number_format((float)$booking['amount'], 2)) ?></td></tr>
             <tr><td style="color:#E50919;">Paid at</td><td><?= e((string)$booking['paid_at']) ?></td></tr>
           </table>
-          <p style="margin:24px 0 0;">
-            <a href="<?= e($thankYou) ?>" style="display:inline-block;background:#F5B900;color:#08090D;text-decoration:none;padding:12px 18px;font-weight:bold;">Open in admin</a>
+          <p style="margin:24px 0 0;color:rgba(201,206,216,0.85);font-size:14px;">
+            Open <strong style="color:#F5B900;">Admin ? Bookings</strong> and search for reference
+            <strong style="color:#F5B900;"><?= e($booking['reference']) ?></strong>.
           </p>
         </td></tr>
       </table>

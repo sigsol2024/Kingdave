@@ -20,6 +20,16 @@ if (is_file($configFile)) {
     $adminPath = strtolower(trim((string) ($cfg['admin_path'] ?? '')));
 }
 
+$adminEntryScripts = [
+    'index.php',
+    'login.php',
+    'logout.php',
+    'bookings.php',
+    'booking.php',
+    'tickets.php',
+    'gate-pin.php',
+];
+
 // Deny direct admin PHP (static css/js still served as files below).
 if (preg_match('#^/admin(?:/.*)?\.php$#', $path) || $path === '/admin' || $path === '/admin/') {
     http_response_code(404);
@@ -35,8 +45,7 @@ if ($adminPath !== '' && preg_match('/^[a-z0-9]{24,64}$/', $adminPath)) {
         if ($rest === '') {
             $rest = 'index.php';
         }
-        // Prevent path traversal / nested paths.
-        if (!preg_match('/^[A-Za-z0-9._-]+$/', $rest)) {
+        if (!preg_match('/^[A-Za-z0-9._-]+$/', $rest) || !in_array(strtolower($rest), $adminEntryScripts, true)) {
             http_response_code(404);
             header('Content-Type: text/plain; charset=utf-8');
             echo 'Not Found';
@@ -50,8 +59,8 @@ if ($adminPath !== '' && preg_match('/^[a-z0-9]{24,64}$/', $adminPath)) {
             && $realTarget !== false
             && str_starts_with($realTarget, $adminRoot . DIRECTORY_SEPARATOR)
         ) {
-            // Keep REQUEST_URI as the secret path for enforce_admin_entry_path().
             $_SERVER['SCRIPT_FILENAME'] = $realTarget;
+            $_SERVER['ADMIN_GATE'] = '1';
             require $realTarget;
             return true;
         }

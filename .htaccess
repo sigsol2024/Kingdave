@@ -3,7 +3,7 @@ Options -Indexes
 
 # Obscure admin path: replace ADMIN_PATH_SLUG with config.php admin_path (both rules).
 # Deny uses THE_REQUEST so internal rewrites to admin/*.php are not blocked.
-# Static /admin/admin.css|js remain allowed.
+# Only allowlisted entry scripts are rewritten (not _layout.php / static via this rule).
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
@@ -13,9 +13,8 @@ Options -Indexes
   RewriteCond %{THE_REQUEST} \s/+admin/.*\.php[\s?] [NC]
   RewriteRule ^admin/ - [R=404,L]
 
-  # Safe filename only (no path traversal via ../)
-  RewriteRule ^ADMIN_PATH_SLUG/?$ admin/index.php [L,QSA]
-  RewriteRule ^ADMIN_PATH_SLUG/([A-Za-z0-9._-]+)$ admin/$1 [L,QSA]
+  RewriteRule ^ADMIN_PATH_SLUG/?$ admin/index.php [L,QSA,E=ADMIN_GATE:1]
+  RewriteRule ^ADMIN_PATH_SLUG/(index|login|logout|bookings|booking|tickets|gate-pin)\.php$ admin/$1.php [L,QSA,E=ADMIN_GATE:1]
 </IfModule>
 
 <IfModule mod_headers.c>
