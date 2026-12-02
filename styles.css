@@ -22,7 +22,17 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* legacy Edge */
+}
+
+html::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none; /* Chrome, Safari */
+}
 
 body {
   margin: 0;
@@ -33,6 +43,14 @@ body {
   font-size: 16px;
   line-height: 1.6;
   overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 img { max-width: 100%; display: block; }
@@ -307,6 +325,18 @@ button { font: inherit; }
   padding: 1rem 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+}
+
+/* Mobile event details live in their own section under the hero. */
+.hero-bar--mobile {
+  display: none;
+  margin-top: 0;
+}
+
+.section-event-meta {
+  display: none;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 .hero-bar span {
@@ -1133,20 +1163,21 @@ button { font: inherit; }
     padding-bottom: 2rem;
   }
 
-  /* Mobile only: date / time / venue at bottom of hero; desktop order unchanged. */
-  .hero-shell {
-    display: flex;
-    flex-direction: column;
+  /* Mobile: remove date/time/venue from hero; show as the next section. */
+  .hero-bar--desktop {
+    display: none;
   }
 
-  .hero-shell > .hero-bar {
-    order: 50;
-    margin-top: 1.5rem;
+  .section-event-meta {
+    display: block;
+  }
+
+  .hero-bar--mobile {
+    display: grid;
     grid-template-columns: 1fr;
-  }
-
-  .hero-shell > .countdown {
-    order: 40;
+    gap: 1rem;
+    margin: 0;
+    padding: 1.25rem 0;
   }
 
   .hero-actions {

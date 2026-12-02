@@ -66,7 +66,7 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
           <a class="btn btn-ghost" href="#event">Explore the Event</a>
         </div>
 
-        <div class="hero-bar" aria-label="Event details">
+        <div class="hero-bar hero-bar--desktop" aria-label="Event details">
           <div><span>Date</span><strong>20 Dec 2026</strong></div>
           <div><span>Time</span><strong>4:00 PM</strong></div>
           <div><span>Venue</span><strong>Mopo Palm Beach, Lagos</strong></div>
@@ -77,6 +77,16 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
           <div class="countdown-item"><span data-hours>00</span><small>Hours</small></div>
           <div class="countdown-item"><span data-mins>00</span><small>Mins</small></div>
           <div class="countdown-item"><span data-secs>00</span><small>Secs</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-event-meta" aria-label="Event details">
+      <div class="section-inner">
+        <div class="hero-bar hero-bar--mobile">
+          <div><span>Date</span><strong>20 Dec 2026</strong></div>
+          <div><span>Time</span><strong>4:00 PM</strong></div>
+          <div><span>Venue</span><strong>Mopo Palm Beach, Lagos</strong></div>
         </div>
       </div>
     </section>
