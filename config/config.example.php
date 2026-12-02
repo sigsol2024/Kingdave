@@ -48,11 +48,14 @@ return [
     // Cron / maintenance auth (header X-Cron-Key or POST/GET key). Separate from setup_key.
     'cron_key' => 'change-me-to-a-different-long-random-string',
 
-    // Obscure admin URL segment: 24–64 chars [a-z0-9]. Must match nginx rewrite. Not "admin".
+    // Obscure admin URL segment: 24–64 chars [a-z0-9]. Used when obscure mode is on.
     'admin_path' => 'replacewith24charlowercasexx',
 
     // Simple admin entry PIN (digits). Unlocks the login form only — does not replace password.
     'admin_entry_pin' => '123456',
+
+    // false = use /admin/login.php (easiest). true = only /{admin_path}/… after server rewrite is live.
+    'admin_require_obscure_path' => false,
 
     // Reserved for future HMAC link signing; booking access uses opaque access_token today.
     'app_secret' => 'change-me-to-another-long-random-string',

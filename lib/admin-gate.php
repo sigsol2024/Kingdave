@@ -43,15 +43,25 @@ function admin_entry_script_allowed(string $basename): bool
  * Public URL into the admin UI via the secret path (never expose via public pages).
  * Accepts "login.php", "booking.php?id=1", or legacy "admin/login.php".
  */
+function admin_require_obscure_path(): bool
+{
+    return (bool) config('admin_require_obscure_path', false);
+}
+
 function admin_url(string $path = 'index.php'): string
 {
     $path = ltrim($path, '/');
     if (str_starts_with($path, 'admin/')) {
         $path = substr($path, strlen('admin/'));
     }
+
+    // Until server rewrite is live, use normal /admin/... URLs (PIN still required).
+    if (!admin_require_obscure_path()) {
+        return app_url('admin/' . $path);
+    }
+
     $slug = admin_path_slug();
     if (!admin_path_is_valid($slug)) {
-        // Fail closed: do not fall back to predictable /admin.
         return app_url('404');
     }
     return app_url($slug . '/' . $path);
@@ -141,8 +151,10 @@ function is_admin_php_script(): bool
 }
 
 /**
- * Block direct /admin/*.php access. Must be reached via /{admin_path}/ rewrite.
- * Also reject non-entrypoint admin PHP (e.g. _layout.php) if somehow invoked.
+ * Guard admin PHP entrypoints.
+ * When admin_require_obscure_path is true, /admin/*.php is blocked unless the
+ * request came through /{admin_path}/ (rewrite). Until that rewrite is configured
+ * on the server, keep admin_require_obscure_path false so /admin/login.php works.
  */
 function enforce_admin_entry_path(): void
 {
@@ -159,13 +171,17 @@ function enforce_admin_entry_path(): void
         exit;
     }
 
+    header('X-Robots-Tag: noindex, nofollow, noarchive');
+
+    if (!admin_require_obscure_path()) {
+        return;
+    }
+
     if (admin_request_uses_secret_path()) {
-        header('X-Robots-Tag: noindex, nofollow, noarchive');
         return;
     }
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');
-    header('X-Robots-Tag: noindex, nofollow, noarchive');
     echo 'Not Found';
     exit;
 }

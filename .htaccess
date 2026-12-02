@@ -1,20 +1,14 @@
 DirectoryIndex index.php index.html
 Options -Indexes
 
-# Obscure admin path: replace ADMIN_PATH_SLUG with config.php admin_path (both rules).
-# Deny uses THE_REQUEST so internal rewrites to admin/*.php are not blocked.
-# Only allowlisted entry scripts are rewritten (not _layout.php / static via this rule).
+# Admin obscure-path rewrite (optional until admin_require_obscure_path is true).
+# Keep this slug in sync with config.php admin_path.
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  RewriteCond %{THE_REQUEST} \s/+admin/?[\s?] [NC]
-  RewriteRule ^admin/?$ - [R=404,L]
-
-  RewriteCond %{THE_REQUEST} \s/+admin/.*\.php[\s?] [NC]
-  RewriteRule ^admin/ - [R=404,L]
-
-  RewriteRule ^ADMIN_PATH_SLUG/?$ admin/index.php [L,QSA,E=ADMIN_GATE:1]
-  RewriteRule ^ADMIN_PATH_SLUG/(index|login|logout|bookings|booking|tickets|gate-pin)\.php$ admin/$1.php [L,QSA,E=ADMIN_GATE:1]
+  # Optional secret URL (works alongside /admin/ while obscure mode is off).
+  RewriteRule ^fdb5adce65f084a1206dc9a2/?$ admin/index.php [L,QSA,E=ADMIN_GATE:1]
+  RewriteRule ^fdb5adce65f084a1206dc9a2/(index|login|logout|bookings|booking|tickets|gate-pin)\.php$ admin/$1.php [L,QSA,E=ADMIN_GATE:1]
 </IfModule>
 
 <IfModule mod_headers.c>

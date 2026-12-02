@@ -30,13 +30,8 @@ $adminEntryScripts = [
     'gate-pin.php',
 ];
 
-// Deny direct admin PHP (static css/js still served as files below).
-if (preg_match('#^/admin(?:/.*)?\.php$#', $path) || $path === '/admin' || $path === '/admin/') {
-    http_response_code(404);
-    header('Content-Type: text/plain; charset=utf-8');
-    echo 'Not Found';
-    return true;
-}
+// Direct /admin/*.php is allowed while admin_require_obscure_path is false.
+// (PHP enforce_admin_entry_path still applies when obscure mode is enabled.)
 
 if ($adminPath !== '' && preg_match('/^[a-z0-9]{24,64}$/', $adminPath)) {
     $prefix = '/' . $adminPath;
