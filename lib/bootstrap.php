@@ -29,6 +29,9 @@ require_once __DIR__ . '/settings.php';
 
 date_default_timezone_set('Africa/Lagos');
 
+// Prevent browsers/CDNs from caching HTML with stale asset ?v= tokens.
+send_no_cache_headers();
+
 // Keep schema current for public booking/gate pages too (not only admin).
 // Idempotent + locked; admin flash still reads the same request result.
 run_admin_database_auto_migrations();

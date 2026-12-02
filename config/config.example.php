@@ -7,8 +7,8 @@ return [
     'app_name' => 'Fight Night with Kingdav',
     'app_url' => 'https://example.com', // no trailing slash
 
-    // Fallback only — CSS/JS normally bust cache via filemtime in asset_url().
-    'asset_version' => '1',
+    // Bump this on each deploy to force CSS/JS/image refresh (combined with filemtime).
+    'asset_version' => '2026.03.11.1',
 
     'db' => [
         'host' => 'localhost',

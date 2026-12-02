@@ -26,19 +26,30 @@ function app_url(string $path = ''): string
 }
 
 /**
- * Public asset URL with automatic cache-busting (?v=filemtime).
- * Re-upload a CSS/JS file and browsers fetch the new version immediately.
+ * Public asset URL with cache-busting.
+ * Uses filemtime + config asset_version so deploys that preserve mtimes still refresh.
  */
 function asset_url(string $path): string
 {
     $relative = ltrim($path, '/');
     $url = app_url($relative);
     $local = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-    $version = is_file($local)
-        ? (string) filemtime($local)
-        : (string) config('asset_version', '1');
+    $mtime = is_file($local) ? (string) filemtime($local) : '0';
+    $deploy = preg_replace('/[^A-Za-z0-9._-]/', '', (string) config('asset_version', '1')) ?: '1';
+    $version = $mtime . '-' . $deploy;
 
     return $url . (str_contains($url, '?') ? '&' : '?') . 'v=' . rawurlencode($version);
+}
+
+/** Keep HTML/PHP responses out of long browser/CDN caches so ?v= asset tokens stay current. */
+function send_no_cache_headers(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Pragma: no-cache');
+    header('Expires: 0');
 }
 
 function e(?string $value): string

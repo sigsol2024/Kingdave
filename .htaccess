@@ -1,10 +1,16 @@
 DirectoryIndex index.php index.html
 Options -Indexes
 
-# Asset URLs already include ?v=filemtime via asset_url().
-# Allow short browser caching of versioned static files.
 <IfModule mod_headers.c>
-  <FilesMatch "\.(css|js)$">
+  # HTML/PHP must revalidate so browsers pick up new asset ?v= tokens after deploy.
+  <FilesMatch "\.(php|html?)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
+  # Static files are cache-busted via asset_url(?v=mtime-deploy). Safe to cache hard.
+  <FilesMatch "\.(css|js|jpg|jpeg|png|gif|webp|svg|ico|woff2?)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>
