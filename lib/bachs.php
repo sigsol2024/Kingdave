@@ -2,17 +2,159 @@
 
 declare(strict_types=1);
 
+function bachs_mode(): string
+{
+    $mode = strtolower(trim((string) config('bachs.mode', 'sandbox')));
+    return $mode === 'live' ? 'live' : 'sandbox';
+}
+
+function bachs_secret_key(): string
+{
+    // Trim — pasted keys often pick up trailing newlines/spaces and then fail auth.
+    return trim((string) config('bachs.secret_key', ''));
+}
+
 function bachs_base_url(): string
 {
-    $mode = (string) config('bachs.mode', 'sandbox');
-    return $mode === 'live' ? 'https://api.bachs.io' : 'https://sandbox-api.bachs.io';
+    return bachs_mode() === 'live' ? 'https://api.bachs.io' : 'https://sandbox-api.bachs.io';
+}
+
+/**
+ * Masked key preview for admin UI (never expose the full secret).
+ */
+function bachs_secret_key_hint(string $key = ''): string
+{
+    $key = $key !== '' ? $key : bachs_secret_key();
+    if ($key === '') {
+        return '(empty)';
+    }
+    if (preg_match('/^sk_(sandbox|live)_/i', $key, $m) === 1) {
+        $prefix = 'sk_' . strtolower($m[1]) . '_';
+        $tail = strlen($key) > 8 ? substr($key, -4) : '????';
+        return $prefix . '…' . $tail;
+    }
+    return 'unrecognized format (expected sk_sandbox_… or sk_live_…)';
+}
+
+/**
+ * Lightweight auth check against Bachs (GET /v1/products).
+ *
+ * @return array{
+ *   ok: bool,
+ *   http_status: int,
+ *   mode: string,
+ *   base_url: string,
+ *   key_hint: string,
+ *   key_env_match: bool,
+ *   message: string,
+ *   detail: string
+ * }
+ */
+function bachs_probe_connection(): array
+{
+    $mode = bachs_mode();
+    $key = bachs_secret_key();
+    $base = bachs_base_url();
+    $hint = bachs_secret_key_hint($key);
+    $isSandboxKey = str_starts_with($key, 'sk_sandbox_');
+    $isLiveKey = str_starts_with($key, 'sk_live_');
+    $keyEnvMatch = ($mode === 'sandbox' && $isSandboxKey) || ($mode === 'live' && $isLiveKey);
+
+    $result = [
+        'ok' => false,
+        'http_status' => 0,
+        'mode' => $mode,
+        'base_url' => $base,
+        'key_hint' => $hint,
+        'key_env_match' => $keyEnvMatch,
+        'message' => '',
+        'detail' => '',
+    ];
+
+    if ($key === '' || str_contains($key, 'xxxxxxxx')) {
+        $result['message'] = 'Secret key is missing or still the placeholder in config/config.php.';
+        $result['detail'] = 'This app reads Bachs keys from config/config.php (bachs.secret_key), not from a .env file.';
+        return $result;
+    }
+
+    if (!$keyEnvMatch) {
+        $result['message'] = $mode === 'live'
+            ? 'Mode is live but the key looks like a sandbox key (sk_sandbox_…).'
+            : 'Mode is sandbox but the key looks like a live key (sk_live_…).';
+        $result['detail'] = 'Use sk_sandbox_ with mode=sandbox (sandbox-api.bachs.io), or sk_live_ with mode=live (api.bachs.io).';
+        // Still attempt the request so the admin sees the real HTTP response too.
+    }
+
+    $url = rtrim($base, '/') . '/v1/products';
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPGET => true,
+        CURLOPT_HTTPHEADER => [
+            'Authorization: Bearer ' . $key,
+            'Accept: application/json',
+        ],
+        CURLOPT_TIMEOUT => 20,
+    ]);
+    $raw = curl_exec($ch);
+    $errno = curl_errno($ch);
+    $error = curl_error($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    $result['http_status'] = $status;
+
+    if ($errno) {
+        $result['message'] = 'Could not reach Bachs from this server.';
+        $result['detail'] = $error !== '' ? $error : ('curl error ' . $errno);
+        return $result;
+    }
+
+    $decoded = json_decode((string) $raw, true);
+    $apiDetail = '';
+    if (is_array($decoded)) {
+        $apiDetail = (string) ($decoded['detail'] ?? ($decoded['message'] ?? ($decoded['error_code'] ?? '')));
+    }
+
+    if ($status >= 200 && $status < 300) {
+        $result['ok'] = true;
+        $result['message'] = 'Connected — API key accepted by ' . $base . '.';
+        $result['detail'] = 'Probe used GET /v1/products (products:read). Checkout still needs payments:write on the same key.';
+        return $result;
+    }
+
+    if ($status === 401) {
+        $result['message'] = $apiDetail !== '' ? $apiDetail : 'Invalid API key (HTTP 401).';
+        $hints = [];
+        if (!$keyEnvMatch) {
+            $hints[] = 'Key prefix does not match bachs.mode.';
+        }
+        $hints[] = 'Confirm the value is in config/config.php under bachs.secret_key (this project does not load .env).';
+        $hints[] = 'Key must be the secret key shown once at creation (sk_sandbox_… / sk_live_…), not the webhook signing secret (whsec_…).';
+        $hints[] = 'If you rotated/revoked the key in Bachs, update config.php with the new secret.';
+        $result['detail'] = implode(' ', $hints);
+        return $result;
+    }
+
+    if ($status === 403) {
+        // Auth worked; scopes are incomplete for products — still a useful “key works” signal.
+        $result['ok'] = true;
+        $result['message'] = 'API key is valid, but missing products:read (HTTP 403).';
+        $result['detail'] = ($apiDetail !== '' ? $apiDetail . ' ' : '')
+            . 'Auth succeeded. Add products:read (or Select all) on the key, or ignore if checkout already works with payments:write.';
+        return $result;
+    }
+
+    $result['message'] = 'Unexpected Bachs response (HTTP ' . $status . ').';
+    $result['detail'] = $apiDetail !== '' ? $apiDetail : trim(substr((string) $raw, 0, 200));
+    return $result;
 }
 
 function bachs_request(string $method, string $path, ?array $body = null, ?string $idempotencyKey = null): array
 {
     $url = rtrim(bachs_base_url(), '/') . $path;
     $headers = [
-        'Authorization: Bearer ' . config('bachs.secret_key'),
+        'Authorization: Bearer ' . bachs_secret_key(),
         'Content-Type: application/json',
         'Accept: application/json',
     ];
@@ -128,7 +270,7 @@ function bachs_get_checkout(string $checkoutId): array
  */
 function bachs_verify_webhook_signature(string $rawBody, string $signatureHeader, string $legacyTimestamp = '', string $legacySignature = ''): bool
 {
-    $secret = (string) config('bachs.webhook_secret', '');
+    $secret = trim((string) config('bachs.webhook_secret', ''));
     if ($secret === '') {
         return false;
     }

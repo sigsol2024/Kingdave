@@ -34,6 +34,8 @@ Live probes against kingdav.com (Phase 0a):
 Point Bachs webhook URL to:
 `https://YOUR_DOMAIN/api/webhooks/bachs.php`
 
+Keys live in `config/config.php` (`bachs.mode`, `bachs.secret_key`, `bachs.webhook_secret`) — this app does **not** read a `.env` file. Match `sk_sandbox_` with `mode=sandbox` and `sk_live_` with `mode=live`. Admin → **Settings** has a copyable webhook URL and a **Test Bachs connection** button.
+
 Subscribe at least to:
 - `collection.succeeded` (primary fulfilment signal; includes `OVERPAID` — fulfilment compares **expected_amount** / original charged amount, never `received_amount` or settlement/fees)
 - `checkout.completed` (fulfil only when `payment_status=paid`; ignore `no_payment_required`)

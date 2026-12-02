@@ -8,6 +8,7 @@ $nav = [
     ['key' => 'dashboard', 'label' => 'Overview', 'href' => admin_url('index.php'), 'section' => 'Main'],
     ['key' => 'bookings', 'label' => 'Bookings', 'href' => admin_url('bookings.php'), 'section' => 'Main'],
     ['key' => 'tickets', 'label' => 'Tickets', 'href' => admin_url('tickets.php'), 'section' => 'Catalog'],
+    ['key' => 'settings', 'label' => 'Settings', 'href' => admin_url('settings.php'), 'section' => 'Integrations'],
     ['key' => 'gate', 'label' => 'Gate PIN', 'href' => admin_url('gate-pin.php'), 'section' => 'Security'],
 ];
 ?>
@@ -57,6 +58,8 @@ $nav = [
               <svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v14l-7-3-7 3V6a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
             <?php elseif ($item['key'] === 'tickets'): ?>
               <svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9a2 2 0 0 0 2-2V5h12v2a2 2 0 1 0 0 4v2a2 2 0 1 0 0 4v2H6v-2a2 2 0 1 0 0-4V9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <?php elseif ($item['key'] === 'settings'): ?>
+              <svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.1a1.4 1.4 0 0 0 .28 1.54l.06.06a1.7 1.7 0 1 1-2.4 2.4l-.06-.06a1.4 1.4 0 0 0-1.54-.28 1.4 1.4 0 0 0-.85 1.28V18a1.7 1.7 0 1 1-3.4 0v-.1a1.4 1.4 0 0 0-.85-1.28 1.4 1.4 0 0 0-1.54.28l-.06.06a1.7 1.7 0 1 1-2.4-2.4l.06-.06a1.4 1.4 0 0 0 .28-1.54 1.4 1.4 0 0 0-1.28-.85H5a1.7 1.7 0 1 1 0-3.4h.1a1.4 1.4 0 0 0 1.28-.85 1.4 1.4 0 0 0-.28-1.54l-.06-.06a1.7 1.7 0 1 1 2.4-2.4l.06.06a1.4 1.4 0 0 0 1.54.28h.01A1.4 1.4 0 0 0 10.2 5.1V5a1.7 1.7 0 1 1 3.4 0v.1a1.4 1.4 0 0 0 .85 1.28h.01a1.4 1.4 0 0 0 1.54-.28l.06-.06a1.7 1.7 0 1 1 2.4 2.4l-.06.06a1.4 1.4 0 0 0-.28 1.54v.01a1.4 1.4 0 0 0 1.28.85H19a1.7 1.7 0 1 1 0 3.4h-.1a1.4 1.4 0 0 0-1.28.85z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
             <?php else: ?>
               <svg class="admin-nav-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V8a4 4 0 1 1 8 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             <?php endif; ?>

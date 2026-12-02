@@ -677,6 +677,26 @@ textarea {
   word-break: break-word;
 }
 
+.admin-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+.admin-copy-value {
+  flex: 1 1 16rem;
+  display: block;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--admin-line);
+  background: #0f1218;
+  color: #f5f7fb;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
 .admin-pin-display {
   font-family: var(--admin-display);
   font-size: clamp(1.8rem, 8vw, 2.6rem);

@@ -41,3 +41,51 @@
     });
   });
 })();
+
+(function () {
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        resolve();
+      } catch (err) {
+        reject(err);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var sel = btn.getAttribute("data-copy");
+      var el = sel ? document.querySelector(sel) : null;
+      if (!el) return;
+      var text = (el.textContent || "").trim();
+      var original = btn.textContent;
+      copyText(text)
+        .then(function () {
+          btn.textContent = "Copied";
+          setTimeout(function () {
+            btn.textContent = original;
+          }, 1400);
+        })
+        .catch(function () {
+          btn.textContent = "Failed";
+          setTimeout(function () {
+            btn.textContent = original;
+          }, 1400);
+        });
+    });
+  });
+})();
