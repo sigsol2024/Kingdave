@@ -1,6 +1,6 @@
 <?php
 /** @var array $booking */
-$thankYou = app_url('admin/booking.php?id=' . (int) $booking['id']);
+$thankYou = admin_url('booking.php?id=' . (int) $booking['id']);
 ?>
 <!DOCTYPE html>
 <html>
@@ -20,8 +20,8 @@ $thankYou = app_url('admin/booking.php?id=' . (int) $booking['id']);
             <tr><td style="color:#E50919;">Guest</td><td><?= e($booking['full_name']) ?></td></tr>
             <tr><td style="color:#E50919;">Email</td><td><?= e($booking['email']) ?></td></tr>
             <tr><td style="color:#E50919;">Phone</td><td><?= e($booking['phone']) ?></td></tr>
-            <tr><td style="color:#E50919;">Ticket</td><td><?= e($booking['ticket_title']) ?><?= $booking['price_label'] ? ' · ' . e($booking['price_label']) : '' ?></td></tr>
-            <tr><td style="color:#E50919;">Amount</td><td style="color:#F5B900;">₦<?= e(number_format((float)$booking['amount'], 2)) ?></td></tr>
+            <tr><td style="color:#E50919;">Ticket</td><td><?= e($booking['ticket_title']) ?><?= $booking['price_label'] ? ' � ' . e($booking['price_label']) : '' ?></td></tr>
+            <tr><td style="color:#E50919;">Amount</td><td style="color:#F5B900;">?<?= e(number_format((float)$booking['amount'], 2)) ?></td></tr>
             <tr><td style="color:#E50919;">Paid at</td><td><?= e((string)$booking['paid_at']) ?></td></tr>
           </table>
           <p style="margin:24px 0 0;">

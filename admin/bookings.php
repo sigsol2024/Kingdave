@@ -53,7 +53,7 @@ ob_start();
               <?= e($b['ticket_title']) ?>
               <?php if ($b['price_label']): ?><div class="admin-muted"><?= e($b['price_label']) ?></div><?php endif; ?>
             </td>
-            <td data-label="Amount">â‚¦<?= e(number_format((float) $b['amount'], 2)) ?></td>
+            <td data-label="Amount">?<?= e(number_format((float) $b['amount'], 2)) ?></td>
             <td data-label="Status"><span class="<?= e(admin_status_class((string) $b['status'])) ?>"><?= e($b['status']) ?></span></td>
             <td data-label="Gate">
               <?php if (($b['status'] ?? '') === 'paid' && !empty($b['admitted_at'])): ?>
@@ -62,11 +62,11 @@ ob_start();
               <?php elseif (($b['status'] ?? '') === 'paid'): ?>
                 <span class="admin-status admin-status-pending">Not admitted</span>
               <?php else: ?>
-                â€”
+                —
               <?php endif; ?>
             </td>
-            <td data-label="Paid"><?= e((string) ($b['paid_at'] ?: 'â€”')) ?></td>
-            <td data-label=""><a class="admin-btn admin-btn-secondary admin-btn-sm" href="<?= e(app_url('admin/booking.php?id=' . (int) $b['id'])) ?>">View</a></td>
+            <td data-label="Paid"><?= e((string) ($b['paid_at'] ?: '—')) ?></td>
+            <td data-label=""><a class="admin-btn admin-btn-secondary admin-btn-sm" href="<?= e(admin_url('booking.php?id=' . (int) $b['id'])) ?>">View</a></td>
           </tr>
         <?php endforeach; ?>
         </tbody>

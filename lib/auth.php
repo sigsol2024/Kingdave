@@ -17,7 +17,7 @@ function require_admin(): array
 {
     $admin = admin_user();
     if (!$admin) {
-        redirect(app_url('admin/login.php'));
+        redirect(admin_url('login.php'));
     }
 
     // Reuses this-request migration result (bootstrap already ran it) for admin banners.
@@ -34,22 +34,42 @@ function require_admin(): array
     return $admin;
 }
 
-function attempt_admin_login(string $email, string $password): bool
+/**
+ * @return 'ok'|'invalid'|'throttled'
+ */
+function attempt_admin_login_result(string $email, string $password): string
 {
+    $throttle = admin_gate_throttle_check('login', ADMIN_LOGIN_MAX_ATTEMPTS, ADMIN_LOGIN_WINDOW_SECONDS);
+    if (!$throttle['allowed']) {
+        return 'throttled';
+    }
+
     $stmt = db()->prepare('SELECT id, email, password_hash FROM admins WHERE email = ? LIMIT 1');
-    $stmt->execute([strtolower($email)]);
+    $stmt->execute([strtolower(trim($email))]);
     $row = $stmt->fetch();
     if (!$row || !password_verify($password, $row['password_hash'])) {
-        return false;
+        admin_gate_throttle_hit('login', ADMIN_LOGIN_WINDOW_SECONDS);
+        return 'invalid';
     }
-    $_SESSION['admin_id'] = (int) $row['id'];
+
+    admin_gate_throttle_clear('login');
     session_regenerate_id(true);
-    return true;
+    $_SESSION['admin_id'] = (int) $row['id'];
+    return 'ok';
+}
+
+function attempt_admin_login(string $email, string $password): bool
+{
+    return attempt_admin_login_result($email, $password) === 'ok';
 }
 
 function admin_logout(): void
 {
     unset($_SESSION['admin_id']);
+    admin_entry_pin_clear();
+    admin_gate_throttle_clear('pin');
+    admin_gate_throttle_clear('login');
+    session_regenerate_id(true);
 }
 
 function create_or_reset_admin(string $email, string $password): void

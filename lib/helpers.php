@@ -228,7 +228,7 @@ function render_admin(string $title, string $content, string $active = 'dashboar
 {
     $admin = admin_user();
     if (!$admin) {
-        redirect(app_url('admin/login.php'));
+        redirect(admin_url('login.php'));
     }
     include dirname(__DIR__) . '/admin/_layout.php';
 }

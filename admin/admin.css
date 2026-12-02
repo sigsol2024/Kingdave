@@ -236,9 +236,20 @@ textarea {
   color: var(--admin-ink);
 }
 
+.admin-logout-form {
+  margin: 0;
+}
+
 .admin-side-link.is-logout {
   color: var(--admin-danger);
   font-weight: 600;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  border: 0;
+  background: none;
+  width: fit-content;
 }
 
 .admin-side-link.is-logout:hover {

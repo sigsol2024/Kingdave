@@ -15,7 +15,7 @@ if (request_method() === 'POST' && verify_csrf($_POST['_csrf'] ?? null)) {
         if ($action === 'delete') {
             ticket_delete((int) ($_POST['ticket_id'] ?? 0));
             flash('ok', 'Ticket removed or deactivated.');
-            redirect(app_url('admin/tickets.php'));
+            redirect(admin_url('tickets.php'));
         }
 
         $id = (int) ($_POST['ticket_id'] ?? 0) ?: null;
@@ -71,7 +71,7 @@ if (request_method() === 'POST' && verify_csrf($_POST['_csrf'] ?? null)) {
         ], $rows, $id);
 
         flash('ok', 'Ticket saved.');
-        redirect(app_url('admin/tickets.php'));
+        redirect(admin_url('tickets.php'));
     } catch (Throwable $e) {
         $error = $e->getMessage();
         $formState = [
@@ -141,7 +141,7 @@ ob_start();
     <h3>Catalog</h3>
   </div>
   <?php if (!$tickets): ?>
-    <div class="admin-empty">No tickets yet. Tap â€œAdd ticketâ€ to create one.</div>
+    <div class="admin-empty">No tickets yet. Tap “Add ticket” to create one.</div>
   <?php else: ?>
     <div class="admin-table-wrap">
       <table class="admin-table">

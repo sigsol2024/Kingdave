@@ -28,7 +28,8 @@ if (request_method() === 'POST') {
     } else {
         try {
             create_or_reset_admin($email, $password);
-            $message = 'Admin account created/updated for ' . $email . '. Delete this file from the server now, then sign in at /admin/login.php';
+            $loginHint = admin_path_is_valid() ? admin_url('login.php') : '(set admin_path in config, then open /{admin_path}/login.php)';
+            $message = 'Admin account created/updated for ' . $email . '. Delete this file from the server now, then sign in at ' . $loginHint;
         } catch (Throwable $e) {
             $error = $e->getMessage();
         }

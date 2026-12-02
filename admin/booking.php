@@ -9,7 +9,7 @@ $id = (int) ($_GET['id'] ?? 0);
 $booking = $id ? booking_find_by_id($id) : null;
 if (!$booking) {
     flash('ok', 'Booking not found.');
-    redirect(app_url('admin/bookings.php'));
+    redirect(admin_url('bookings.php'));
 }
 
 ob_start();
@@ -20,7 +20,7 @@ ob_start();
     <p>Guest booking detail and payment identifiers.</p>
   </div>
   <div class="admin-actions">
-    <a class="admin-btn admin-btn-secondary" href="<?= e(app_url('admin/bookings.php')) ?>">Back to bookings</a>
+    <a class="admin-btn admin-btn-secondary" href="<?= e(admin_url('bookings.php')) ?>">Back to bookings</a>
     <?php if (($booking['status'] ?? '') === 'paid' && $booking['ticket_code']): ?>
       <a class="admin-btn admin-btn-primary" href="<?= e(app_url('ticket.php?code=' . urlencode($booking['ticket_code']))) ?>" target="_blank" rel="noopener">Open gate page</a>
     <?php endif; ?>
@@ -37,17 +37,17 @@ ob_start();
     <div class="admin-detail-row"><dt>Guest</dt><dd><?= e($booking['full_name']) ?></dd></div>
     <div class="admin-detail-row"><dt>Email</dt><dd><?= e($booking['email']) ?></dd></div>
     <div class="admin-detail-row"><dt>Phone</dt><dd><?= e($booking['phone']) ?></dd></div>
-    <div class="admin-detail-row"><dt>Age</dt><dd><?= e(booking_age_label($booking)) ?><?= !empty($booking['date_of_birth'] ?? null) ? ' Â· DOB ' . e((string) $booking['date_of_birth']) : '' ?></dd></div>
+    <div class="admin-detail-row"><dt>Age</dt><dd><?= e(booking_age_label($booking)) ?><?= !empty($booking['date_of_birth'] ?? null) ? ' · DOB ' . e((string) $booking['date_of_birth']) : '' ?></dd></div>
     <div class="admin-detail-row"><dt>Gender</dt><dd><?= e(ucfirst((string) $booking['gender'])) ?></dd></div>
-    <div class="admin-detail-row"><dt>Ticket</dt><dd><?= e($booking['ticket_title']) ?><?= $booking['price_label'] ? ' Â· ' . e($booking['price_label']) : '' ?></dd></div>
-    <div class="admin-detail-row"><dt>Amount</dt><dd>â‚¦<?= e(number_format((float) $booking['amount'], 2)) ?> <?= e($booking['currency']) ?></dd></div>
-    <div class="admin-detail-row"><dt>Bachs checkout</dt><dd><?= e((string) ($booking['bachs_checkout_id'] ?: 'â€”')) ?></dd></div>
-    <div class="admin-detail-row"><dt>Ticket code</dt><dd><?= e((string) ($booking['ticket_code'] ?: 'â€”')) ?></dd></div>
-    <div class="admin-detail-row"><dt>Paid at</dt><dd><?= e((string) ($booking['paid_at'] ?: 'â€”')) ?></dd></div>
+    <div class="admin-detail-row"><dt>Ticket</dt><dd><?= e($booking['ticket_title']) ?><?= $booking['price_label'] ? ' · ' . e($booking['price_label']) : '' ?></dd></div>
+    <div class="admin-detail-row"><dt>Amount</dt><dd>?<?= e(number_format((float) $booking['amount'], 2)) ?> <?= e($booking['currency']) ?></dd></div>
+    <div class="admin-detail-row"><dt>Bachs checkout</dt><dd><?= e((string) ($booking['bachs_checkout_id'] ?: '—')) ?></dd></div>
+    <div class="admin-detail-row"><dt>Ticket code</dt><dd><?= e((string) ($booking['ticket_code'] ?: '—')) ?></dd></div>
+    <div class="admin-detail-row"><dt>Paid at</dt><dd><?= e((string) ($booking['paid_at'] ?: '—')) ?></dd></div>
     <div class="admin-detail-row"><dt>Admitted at</dt><dd><?= e((string) ($booking['admitted_at'] ?: 'Not admitted')) ?></dd></div>
     <div class="admin-detail-row"><dt>Created</dt><dd><?= e((string) $booking['created_at']) ?></dd></div>
-    <div class="admin-detail-row"><dt>Admin emailed</dt><dd><?= e((string) ($booking['admin_notified_at'] ?: 'â€”')) ?></dd></div>
-    <div class="admin-detail-row"><dt>Buyer emailed</dt><dd><?= e((string) ($booking['buyer_notified_at'] ?: 'â€”')) ?></dd></div>
+    <div class="admin-detail-row"><dt>Admin emailed</dt><dd><?= e((string) ($booking['admin_notified_at'] ?: '—')) ?></dd></div>
+    <div class="admin-detail-row"><dt>Buyer emailed</dt><dd><?= e((string) ($booking['buyer_notified_at'] ?: '—')) ?></dd></div>
   </dl>
 </div>
 <?php

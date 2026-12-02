@@ -93,10 +93,13 @@ CREATE TABLE IF NOT EXISTS `webhook_events` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `event_id` VARCHAR(120) NOT NULL,
   `event_type` VARCHAR(80) NOT NULL,
+  `outcome` VARCHAR(32) NOT NULL DEFAULT 'processed',
+  `outcome_note` VARCHAR(255) NULL DEFAULT NULL,
   `payload` LONGTEXT NOT NULL,
   `processed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `webhook_events_event_id_unique` (`event_id`)
+  UNIQUE KEY `webhook_events_event_id_unique` (`event_id`),
+  KEY `webhook_events_outcome_idx` (`outcome`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `pin_attempts` (

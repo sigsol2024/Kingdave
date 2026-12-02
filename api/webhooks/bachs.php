@@ -34,7 +34,15 @@ if ($eventId === '') {
 
 // Claim event.id first (unique) so concurrent redeliveries are ignored.
 // On processing failure we release the claim and return 5xx so Bachs retries.
-if (!webhook_event_claim($eventId, $type, $raw)) {
+try {
+    $claimed = webhook_event_claim($eventId, $type, $raw, 'claimed');
+} catch (Throwable $e) {
+    error_log('bachs webhook claim failed event_id=' . $eventId . ' err=' . $e->getMessage());
+    http_response_code(500);
+    echo 'claim error';
+    exit;
+}
+if (!$claimed) {
     http_response_code(200);
     echo 'ok';
     exit;
@@ -53,7 +61,19 @@ if (!$booking && $reference !== '') {
 }
 
 if (!$booking) {
-    // Keep claim so unknown events are not thrashed; ops can inspect payload.
+    // Keep claim so Bachs is not thrashed, but mark for cron reconciliation.
+    error_log(sprintf(
+        'bachs webhook unknown_booking event_id=%s type=%s checkout_id=%s reference=%s',
+        $eventId,
+        $type,
+        $checkoutId,
+        $reference
+    ));
+    webhook_event_set_outcome(
+        $eventId,
+        'unknown_booking',
+        'no booking for checkout/reference; awaiting reconcile'
+    );
     http_response_code(200);
     echo 'ignored';
     exit;
@@ -89,19 +109,26 @@ try {
             $amount,
             $currency
         );
+        webhook_event_set_outcome($eventId, 'processed');
     } elseif ($type === 'checkout.expired') {
         // Only expire when checkout itself lapses. collection.failed keeps checkout open for retry.
         if (!in_array($booking['status'], ['paid', 'refunded'], true)) {
             booking_set_status((int) $booking['id'], 'expired');
         }
+        webhook_event_set_outcome($eventId, 'processed', 'checkout.expired');
     } elseif ($type === 'refund.paid') {
         if (($booking['status'] ?? '') === 'paid') {
             booking_set_status((int) $booking['id'], 'refunded');
         }
+        webhook_event_set_outcome($eventId, 'processed', 'refund.paid');
     } elseif ($type === 'collection.failed' || $type === 'collection.underpaid') {
         // Leave booking pending/processing — customer can retry on the same checkout.
+        webhook_event_set_outcome($eventId, 'ignored', $type);
     } elseif ($type === 'checkout.completed') {
         // Completed but not paid (e.g. no_payment_required) — do not issue tickets.
+        webhook_event_set_outcome($eventId, 'ignored', 'checkout.completed unpaid');
+    } else {
+        webhook_event_set_outcome($eventId, 'ignored', 'unhandled type');
     }
 } catch (Throwable $e) {
     $message = $e->getMessage();
@@ -111,6 +138,8 @@ try {
         || str_contains($message, 'Cannot verify');
 
     if ($permanent) {
+        error_log('bachs webhook rejected event_id=' . $eventId . ' err=' . $message);
+        webhook_event_set_outcome($eventId, 'rejected', $message);
         http_response_code(200);
         echo 'rejected';
         exit;

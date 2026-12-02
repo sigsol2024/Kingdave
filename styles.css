@@ -1133,6 +1133,22 @@ button { font: inherit; }
     padding-bottom: 2rem;
   }
 
+  /* Mobile only: date / time / venue at bottom of hero; desktop order unchanged. */
+  .hero-shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-shell > .hero-bar {
+    order: 50;
+    margin-top: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  .hero-shell > .countdown {
+    order: 40;
+  }
+
   .hero-actions {
     display: grid;
     grid-template-columns: 1fr;

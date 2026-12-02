@@ -5,10 +5,10 @@
 /** @var string $active */
 
 $nav = [
-    ['key' => 'dashboard', 'label' => 'Overview', 'href' => app_url('admin/index.php'), 'section' => 'Main'],
-    ['key' => 'bookings', 'label' => 'Bookings', 'href' => app_url('admin/bookings.php'), 'section' => 'Main'],
-    ['key' => 'tickets', 'label' => 'Tickets', 'href' => app_url('admin/tickets.php'), 'section' => 'Catalog'],
-    ['key' => 'gate', 'label' => 'Gate PIN', 'href' => app_url('admin/gate-pin.php'), 'section' => 'Security'],
+    ['key' => 'dashboard', 'label' => 'Overview', 'href' => admin_url('index.php'), 'section' => 'Main'],
+    ['key' => 'bookings', 'label' => 'Bookings', 'href' => admin_url('bookings.php'), 'section' => 'Main'],
+    ['key' => 'tickets', 'label' => 'Tickets', 'href' => admin_url('tickets.php'), 'section' => 'Catalog'],
+    ['key' => 'gate', 'label' => 'Gate PIN', 'href' => admin_url('gate-pin.php'), 'section' => 'Security'],
 ];
 ?>
 <!DOCTYPE html>
@@ -17,6 +17,7 @@ $nav = [
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?= e($title) ?> — Admin</title>
+  <meta name="robots" content="noindex, nofollow, noarchive" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -69,7 +70,10 @@ $nav = [
           <strong><?= e((string) ($admin['email'] ?? 'Admin')) ?></strong>
           <span>Signed in</span>
         </div>
-        <a class="admin-side-link is-logout" href="<?= e(app_url('admin/logout.php')) ?>">Log out</a>
+        <form method="post" action="<?= e(admin_url('logout.php')) ?>" class="admin-logout-form">
+          <?= csrf_field() ?>
+          <button class="admin-side-link is-logout" type="submit">Log out</button>
+        </form>
       </div>
     </aside>
 

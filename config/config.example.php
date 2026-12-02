@@ -2,10 +2,16 @@
 /**
  * Copy this file to config.php on the server and fill in real values.
  * config.php is gitignored — never commit live secrets.
+ *
+ * Generate admin_entry_pin_hash (4+ digit PIN):
+ *   php -r "echo password_hash('YOUR_PIN', PASSWORD_DEFAULT), PHP_EOL;"
+ *
+ * Generate admin_path (24+ lowercase alphanumeric), e.g.:
+ *   php -r "echo substr(bin2hex(random_bytes(16)), 0, 24), PHP_EOL;"
  */
 return [
     'app_name' => 'Fight Night with Kingdav',
-    'app_url' => 'https://example.com', // no trailing slash
+    'app_url' => 'https://example.com', // no trailing slash — set real HTTPS URL in production
 
     'db' => [
         'host' => 'localhost',
@@ -39,10 +45,19 @@ return [
         'smtp_encryption' => 'tls', // tls | ssl | ''
     ],
 
-    // Required by setup-admin.php (create/reset admin). Change this.
+    // One-time setup-admin.php only. Never reuse for cron.
     'setup_key' => 'change-me-to-a-long-random-string',
 
-    // Signed thank-you / access tokens
+    // Cron / maintenance auth (header X-Cron-Key or POST/GET key). Separate from setup_key.
+    'cron_key' => 'change-me-to-a-different-long-random-string',
+
+    // Obscure admin URL segment: 24–64 chars [a-z0-9]. Must match nginx rewrite. Not "admin".
+    'admin_path' => 'replacewith24charlowercasexx',
+
+    // bcrypt hash of the admin entry PIN (unlocks login form only; does not replace password).
+    'admin_entry_pin_hash' => '$2y$10$replaceWithPasswordHashOfYourPinxxxxxxxxxxxx',
+
+    // Reserved for future HMAC link signing; booking access uses opaque access_token today.
     'app_secret' => 'change-me-to-another-long-random-string',
 
     'currency' => 'NGN',

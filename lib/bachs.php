@@ -180,19 +180,38 @@ function bachs_session_is_paid(array $session): bool
     return $paymentStatus === 'paid';
 }
 
+/**
+ * Extract amount + currency for fulfilment comparison against bookings.amount.
+ *
+ * Bachs collection.succeeded field meanings (docs.bachs.io):
+ * - amount: original charged / requested amount
+ * - expected_amount: present when status=OVERPAID — amount that was due
+ * - received_amount: present when OVERPAID — money that arrived (do NOT match booking to this)
+ * - overpaid_amount: excess over due
+ * - settlement_amount / processing_fee: settlement/fee — do NOT use for ticket fulfilment
+ *
+ * Verified Phase 2a: for OVERPAID, compare booking to expected_amount (amount due).
+ * For SUCCEEDED, compare to amount (original charged). Never use received/settlement/fees.
+ */
 function bachs_extract_amount_currency(array $payload): array
 {
     $amount = null;
     $currency = null;
+    $status = strtoupper((string) ($payload['status'] ?? ''));
 
-    if (isset($payload['amount']) && $payload['amount'] !== '' && $payload['amount'] !== null) {
+    if ($status === 'OVERPAID'
+        && isset($payload['expected_amount'])
+        && $payload['expected_amount'] !== ''
+        && $payload['expected_amount'] !== null
+    ) {
+        $amount = (string) $payload['expected_amount'];
+    } elseif (isset($payload['amount']) && $payload['amount'] !== '' && $payload['amount'] !== null) {
         $amount = (string) $payload['amount'];
     } elseif (isset($payload['pricing']['amount'])) {
         $amount = (string) $payload['pricing']['amount'];
     } elseif (isset($payload['charge']['amount'])) {
         $amount = (string) $payload['charge']['amount'];
-    } elseif (isset($payload['expected_amount'])) {
-        // OVERPAID collections: compare against what was due
+    } elseif (isset($payload['expected_amount']) && $payload['expected_amount'] !== '') {
         $amount = (string) $payload['expected_amount'];
     }
 
@@ -218,22 +237,109 @@ function webhook_event_seen(string $eventId): bool
  * Claim an event id before processing (unique). Returns false if already claimed.
  * On processing failure, release so Bachs 5xx retries can re-run.
  */
-function webhook_event_claim(string $eventId, string $type, string $payload): bool
+function webhook_event_claim(string $eventId, string $type, string $payload, string $outcome = 'claimed'): bool
 {
     try {
         $stmt = db()->prepare(
-            'INSERT INTO webhook_events (event_id, event_type, payload) VALUES (?, ?, ?)'
+            'INSERT INTO webhook_events (event_id, event_type, outcome, payload) VALUES (?, ?, ?, ?)'
         );
-        $stmt->execute([$eventId, $type, $payload]);
+        $stmt->execute([$eventId, $type, $outcome, $payload]);
         return true;
     } catch (PDOException $e) {
-        return false;
+        // Duplicate event_id only — treat as already claimed.
+        // Other DB errors (missing column, etc.) must not look like successful dedupe.
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        if ($sqlState === '23000') {
+            return false;
+        }
+        throw $e;
     }
 }
 
 function webhook_event_release(string $eventId): void
 {
     db()->prepare('DELETE FROM webhook_events WHERE event_id = ?')->execute([$eventId]);
+}
+
+function webhook_event_set_outcome(string $eventId, string $outcome, ?string $note = null): void
+{
+    $stmt = db()->prepare(
+        'UPDATE webhook_events SET outcome = ?, outcome_note = ? WHERE event_id = ?'
+    );
+    $stmt->execute([$outcome, $note, $eventId]);
+}
+
+/**
+ * Re-process webhook rows left as unknown_booking once a matching booking exists.
+ * Returns number of events successfully fulfilled (or permanently resolved).
+ */
+function webhook_reconcile_unknown_bookings(int $limit = 25): int
+{
+    $limit = max(1, min(100, $limit));
+    $stmt = db()->prepare(
+        "SELECT event_id, event_type, payload FROM webhook_events
+         WHERE outcome = 'unknown_booking'
+         ORDER BY id ASC
+         LIMIT ?"
+    );
+    $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+    $stmt->execute();
+    $rows = $stmt->fetchAll();
+    $done = 0;
+
+    foreach ($rows as $row) {
+        $eventId = (string) $row['event_id'];
+        $type = (string) $row['event_type'];
+        $payload = json_decode((string) $row['payload'], true);
+        if (!is_array($payload)) {
+            webhook_event_set_outcome($eventId, 'rejected', 'invalid payload on reconcile');
+            continue;
+        }
+        $data = (array) ($payload['data'] ?? $payload);
+        $checkoutId = (string) ($data['checkout_id'] ?? '');
+        $reference = (string) ($data['reference'] ?? ($data['metadata']['reference'] ?? ''));
+        $booking = null;
+        if ($checkoutId !== '') {
+            $booking = booking_find_by_checkout($checkoutId);
+        }
+        if (!$booking && $reference !== '') {
+            $booking = booking_find_by_reference($reference);
+        }
+        if (!$booking) {
+            continue;
+        }
+
+        try {
+            if (bachs_webhook_indicates_paid($type, $data)) {
+                [$amount, $currency] = bachs_extract_amount_currency($data);
+                if ($checkoutId !== '' && empty($booking['bachs_checkout_id'])) {
+                    booking_update_checkout((int) $booking['id'], $checkoutId, (string) $booking['reference']);
+                    $booking = booking_find_by_id((int) $booking['id']) ?: $booking;
+                }
+                fulfill_paid_booking(
+                    $booking,
+                    $checkoutId !== '' ? $checkoutId : null,
+                    $amount,
+                    $currency
+                );
+                webhook_event_set_outcome($eventId, 'processed', 'reconciled unknown_booking');
+                $done++;
+            } else {
+                webhook_event_set_outcome($eventId, 'ignored', 'reconcile: not a paid event');
+                $done++;
+            }
+        } catch (Throwable $e) {
+            error_log('webhook reconcile failed for ' . $eventId . ': ' . $e->getMessage());
+            $permanent = str_contains($e->getMessage(), 'does not match')
+                || str_contains($e->getMessage(), 'Cannot verify');
+            if ($permanent) {
+                webhook_event_set_outcome($eventId, 'rejected', $e->getMessage());
+                $done++;
+            }
+        }
+    }
+
+    return $done;
 }
 
 /**
@@ -280,7 +386,7 @@ function bachs_webhook_indicates_paid(string $type, array $data): bool
 {
     if ($type === 'collection.succeeded') {
         $status = strtoupper((string) ($data['status'] ?? ''));
-        // SUCCEEDED = exact amount; OVERPAID = more than due (use expected_amount for match)
+        // SUCCEEDED = exact amount; OVERPAID = more than due (extract uses expected_amount).
         return in_array($status, ['SUCCEEDED', 'OVERPAID'], true);
     }
 

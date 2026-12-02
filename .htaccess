@@ -1,6 +1,23 @@
 DirectoryIndex index.php index.html
 Options -Indexes
 
+# Obscure admin path: replace ADMIN_PATH_SLUG with config.php admin_path (both rules).
+# Deny uses THE_REQUEST so internal rewrites to admin/*.php are not blocked.
+# Static /admin/admin.css|js remain allowed.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{THE_REQUEST} \s/+admin/?[\s?] [NC]
+  RewriteRule ^admin/?$ - [R=404,L]
+
+  RewriteCond %{THE_REQUEST} \s/+admin/.*\.php[\s?] [NC]
+  RewriteRule ^admin/ - [R=404,L]
+
+  # Safe filename only (no path traversal via ../)
+  RewriteRule ^ADMIN_PATH_SLUG/?$ admin/index.php [L,QSA]
+  RewriteRule ^ADMIN_PATH_SLUG/([A-Za-z0-9._-]+)$ admin/$1 [L,QSA]
+</IfModule>
+
 <IfModule mod_headers.c>
   # HTML/PHP must revalidate so browsers pick up new asset ?v= tokens after deploy.
   <FilesMatch "\.(php|html?)$">

@@ -137,11 +137,13 @@ function resolve_price_id_for_gender(array $ticket, string $gender, ?int $priceI
     foreach ($ticket['prices'] ?? [] as $price) {
         $label = strtolower(trim((string) ($price['label'] ?? '')));
         if ($label === $want || str_contains($label, $want)) {
+            // Always force the server-selected tier when mapping applies.
             return (int) $price['id'];
         }
     }
 
-    return $priceId;
+    // Mapping applies but no matching label — do not trust a client-supplied price_id.
+    throw new InvalidArgumentException('Ticket pricing is misconfigured for the selected guest type.');
 }
 
 function resolve_ticket_amount(array $ticket, ?int $priceId): array
