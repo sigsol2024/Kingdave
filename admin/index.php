@@ -42,7 +42,7 @@ ob_start();
   </div>
   <div class="admin-stat is-accent">
     <div class="admin-stat-label">Revenue</div>
-    <div class="admin-stat-value">?<?= e(number_format($revenue, 0)) ?></div>
+    <div class="admin-stat-value">&#8358;<?= e(number_format($revenue, 0)) ?></div>
     <div class="admin-stat-hint">Paid only</div>
   </div>
   <div class="admin-stat is-warn">
@@ -67,14 +67,14 @@ ob_start();
         <strong>Paid bookings</strong>
         <span class="admin-muted">Verify guests</span>
       </span>
-      <span aria-hidden="true">?</span>
+      <span aria-hidden="true">&rarr;</span>
     </a>
     <a class="admin-quick-link" href="<?= e(admin_url('tickets.php')) ?>">
       <span>
         <strong>Ticket catalog</strong>
         <span class="admin-muted">Landing prices</span>
       </span>
-      <span aria-hidden="true">?</span>
+      <span aria-hidden="true">&rarr;</span>
     </a>
   </div>
 </div>
@@ -106,7 +106,7 @@ ob_start();
               <?= e($b['ticket_title']) ?>
               <?php if ($b['price_label']): ?><div class="admin-muted"><?= e($b['price_label']) ?></div><?php endif; ?>
             </td>
-            <td data-label="Amount">?<?= e(number_format((float) $b['amount'], 2)) ?></td>
+            <td data-label="Amount">&#8358;<?= e(number_format((float) $b['amount'], 2)) ?></td>
             <td data-label="Status"><span class="<?= e(admin_status_class((string) $b['status'])) ?>"><?= e($b['status']) ?></span></td>
             <td data-label=""><a class="admin-btn admin-btn-secondary admin-btn-sm" href="<?= e(admin_url('booking.php?id=' . (int) $b['id'])) ?>">Open</a></td>
           </tr>

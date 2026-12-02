@@ -21,11 +21,11 @@
             <tr><td style="color:#E50919;">Email</td><td><?= e($booking['email']) ?></td></tr>
             <tr><td style="color:#E50919;">Phone</td><td><?= e($booking['phone']) ?></td></tr>
             <tr><td style="color:#E50919;">Ticket</td><td><?= e($booking['ticket_title']) ?><?= $booking['price_label'] ? ' · ' . e($booking['price_label']) : '' ?></td></tr>
-            <tr><td style="color:#E50919;">Amount</td><td style="color:#F5B900;">?<?= e(number_format((float)$booking['amount'], 2)) ?></td></tr>
+            <tr><td style="color:#E50919;">Amount</td><td style="color:#F5B900;">&#8358;<?= e(number_format((float)$booking['amount'], 2)) ?></td></tr>
             <tr><td style="color:#E50919;">Paid at</td><td><?= e((string)$booking['paid_at']) ?></td></tr>
           </table>
           <p style="margin:24px 0 0;color:rgba(201,206,216,0.85);font-size:14px;">
-            Open <strong style="color:#F5B900;">Admin ? Bookings</strong> and search for reference
+            Open <strong style="color:#F5B900;">Admin &rarr; Bookings</strong> and search for reference
             <strong style="color:#F5B900;"><?= e($booking['reference']) ?></strong>.
           </p>
         </td></tr>
