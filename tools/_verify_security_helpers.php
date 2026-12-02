@@ -45,13 +45,12 @@ check('admin_url strips admin/ prefix', str_contains(admin_url('admin/index.php'
 check('entry allowlist accepts login.php', admin_entry_script_allowed('login.php'));
 check('entry allowlist rejects _layout.php', !admin_entry_script_allowed('_layout.php'));
 
-// Optional: set ADMIN_VERIFY_PIN to exercise password_verify against local config.
-$verifyPin = getenv('ADMIN_VERIFY_PIN');
-if (is_string($verifyPin) && $verifyPin !== '') {
-    check('configured PIN verifies', admin_entry_pin_verify($verifyPin));
+$configuredPin = preg_replace('/\D+/', '', (string) config('admin_entry_pin', '')) ?? '';
+if ($configuredPin !== '') {
+    check('configured PIN verifies', admin_entry_pin_verify($configuredPin));
     check('wrong PIN rejected', !admin_entry_pin_verify('000000'));
 } else {
-    echo "SKIP PIN verify (set ADMIN_VERIFY_PIN to enable)\n";
+    echo "SKIP PIN verify (set admin_entry_pin in config.php)\n";
 }
 
 check('paid webhook SUCCEEDED', bachs_webhook_indicates_paid('collection.succeeded', ['status' => 'SUCCEEDED']));

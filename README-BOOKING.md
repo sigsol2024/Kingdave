@@ -8,7 +8,7 @@
 1. Copy `config/config.example.php` → `config/config.php`.
 2. Fill DB credentials, `app_url` (real HTTPS URL in production), Bachs keys, `setup_key`, **`cron_key`** (separate from setup), `app_secret`, admin notify email.
 3. Set **`admin_path`**: 24–64 lowercase alphanumeric characters (not `admin`). Generate e.g. `php -r "echo substr(bin2hex(random_bytes(16)),0,24), PHP_EOL;"`
-4. Set **`admin_entry_pin_hash`**: bcrypt of a **6–12 digit** entry PIN — `php -r "echo password_hash('YOUR_PIN', PASSWORD_DEFAULT), PHP_EOL;"`
+4. Set **`admin_entry_pin`**: a simple digit PIN in `config.php` (e.g. `'246810'`). Change anytime.
 5. Keep `admin_path` in sync with nginx / Apache rewrite placeholders (`ADMIN_PATH_SLUG` in `nginx.example.conf` and root `.htaccess`). On the live host copy, replace every `ADMIN_PATH_SLUG` with the real slug, then optionally run `php tools/check-admin-path-deploy.php`.
 
 ## 3. Admin account

@@ -202,24 +202,27 @@ function require_admin_entry_pin(): void
     redirect(admin_url('login.php'));
 }
 
-function admin_entry_pin_hash(): string
-{
-    return (string) config('admin_entry_pin_hash', '');
-}
-
 function admin_entry_pin_verify(string $pin): bool
 {
-    $hash = admin_entry_pin_hash();
-    if ($hash === '' || !preg_match('/^\$2[ayb]\$\d{2}\$.{53}$/', $hash)) {
-        return false;
-    }
-    // Normalize to digits only for comparison against hashed PIN.
+    // Normalize to digits only.
     $pin = preg_replace('/\D+/', '', $pin) ?? '';
-    // Prefer 6–12 digits; still accept 4+ for existing hashes during migration.
     if ($pin === '' || strlen($pin) < 4 || strlen($pin) > 12) {
         return false;
     }
-    return password_verify($pin, $hash);
+
+    // Preferred: plain PIN in config.php (same pattern as setup_key / cron_key).
+    $plain = preg_replace('/\D+/', '', (string) config('admin_entry_pin', '')) ?? '';
+    if ($plain !== '') {
+        return hash_equals($plain, $pin);
+    }
+
+    // Optional legacy: bcrypt hash if someone still uses admin_entry_pin_hash.
+    $hash = (string) config('admin_entry_pin_hash', '');
+    if ($hash !== '' && preg_match('/^\$2[ayb]\$\d{2}\$.{53}$/', $hash)) {
+        return password_verify($pin, $hash);
+    }
+
+    return false;
 }
 
 /**

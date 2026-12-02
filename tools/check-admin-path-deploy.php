@@ -49,9 +49,12 @@ foreach ($files as $file) {
     }
 }
 
+$pin = preg_replace('/\D+/', '', (string) ($cfg['admin_entry_pin'] ?? '')) ?? '';
 $hash = (string) ($cfg['admin_entry_pin_hash'] ?? '');
-if ($hash === '' || !preg_match('/^\$2[ayb]\$\d{2}\$.{53}$/', $hash)) {
-    fwrite(STDERR, "config admin_entry_pin_hash is empty or not a full bcrypt hash.\n");
+$pinOk = $pin !== '' && strlen($pin) >= 4 && strlen($pin) <= 12;
+$hashOk = $hash !== '' && (bool) preg_match('/^\$2[ayb]\$\d{2}\$.{53}$/', $hash);
+if (!$pinOk && !$hashOk) {
+    fwrite(STDERR, "config needs admin_entry_pin (4–12 digits) or a valid admin_entry_pin_hash.\n");
     $fail++;
 }
 

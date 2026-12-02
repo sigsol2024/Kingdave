@@ -3,9 +3,6 @@
  * Copy this file to config.php on the server and fill in real values.
  * config.php is gitignored — never commit live secrets.
  *
- * Generate admin_entry_pin_hash (use a 6–12 digit PIN):
- *   php -r "echo password_hash('YOUR_PIN', PASSWORD_DEFAULT), PHP_EOL;"
- *
  * Generate admin_path (24+ lowercase alphanumeric), e.g.:
  *   php -r "echo substr(bin2hex(random_bytes(16)), 0, 24), PHP_EOL;"
  */
@@ -54,9 +51,8 @@ return [
     // Obscure admin URL segment: 24–64 chars [a-z0-9]. Must match nginx rewrite. Not "admin".
     'admin_path' => 'replacewith24charlowercasexx',
 
-    // bcrypt hash of the admin entry PIN (unlocks login form only; does not replace password).
-    // Leave empty until you paste a real password_hash() result (must be a full $2y$… string).
-    'admin_entry_pin_hash' => '',
+    // Simple admin entry PIN (digits). Unlocks the login form only — does not replace password.
+    'admin_entry_pin' => '123456',
 
     // Reserved for future HMAC link signing; booking access uses opaque access_token today.
     'app_secret' => 'change-me-to-another-long-random-string',
