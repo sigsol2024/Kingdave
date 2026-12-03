@@ -18,6 +18,28 @@ function tickets_all(bool $activeOnly = false): array
 }
 
 /**
+ * Sort tickets cheapest-first for the public homepage.
+ *
+ * @param list<array<string,mixed>> $tickets
+ * @return list<array<string,mixed>>
+ */
+function tickets_sort_by_price_asc(array $tickets): array
+{
+    usort($tickets, static function (array $a, array $b): int {
+        $minA = PHP_FLOAT_MAX;
+        $minB = PHP_FLOAT_MAX;
+        foreach (($a['prices'] ?? []) as $p) {
+            $minA = min($minA, (float) ($p['amount'] ?? PHP_FLOAT_MAX));
+        }
+        foreach (($b['prices'] ?? []) as $p) {
+            $minB = min($minB, (float) ($p['amount'] ?? PHP_FLOAT_MAX));
+        }
+        return $minA <=> $minB;
+    });
+    return $tickets;
+}
+
+/**
  * Map ticket title to landing card skin + CTA label.
  *
  * @return array{class:string,cta:string}
@@ -46,7 +68,7 @@ function ticket_card_presentation(string $title): array
 function render_landing_ticket_cards(): string
 {
     try {
-        $tickets = tickets_all(true);
+        $tickets = tickets_sort_by_price_asc(tickets_all(true));
     } catch (Throwable $e) {
         return '<p class="ticket-note" style="grid-column:1/-1;">Tickets are temporarily unavailable. Please refresh shortly.</p>';
     }

@@ -7,7 +7,7 @@ require_once dirname(__DIR__) . '/lib/bootstrap.php';
 header('Cache-Control: no-store');
 
 try {
-    $tickets = tickets_all(true);
+    $tickets = tickets_sort_by_price_asc(tickets_all(true));
     $out = [];
     foreach ($tickets as $ticket) {
         $prices = [];
