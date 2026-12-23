@@ -12,15 +12,15 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fight Night with Kingdav | December 20, 2026 | Lagos</title>
-  <meta name="description" content="Join Fight Night with Kingdav, powered by Wiseman Boxing, on December 20, 2026, at Mopo Palm Beach, Lagos. Explore ticket packages and secure your place." />
-  <meta property="og:title" content="Fight Night with Kingdav | December 20, 2026 | Lagos" />
-  <meta property="og:description" content="Join Fight Night with Kingdav, powered by Wiseman Boxing, on December 20, 2026, at Mopo Palm Beach, Lagos. Explore ticket packages and secure your place." />
+  <title>Fight Night with Kingdav | December 26, 2026 | Lagos</title>
+  <meta name="description" content="Join Fight Night with Kingdav, powered by Wiseman Boxing, on December 26, 2026, at Mopo Palm Beach, Lagos. Explore ticket packages and secure your place." />
+  <meta property="og:title" content="Fight Night with Kingdav | December 26, 2026 | Lagos" />
+  <meta property="og:description" content="Join Fight Night with Kingdav, powered by Wiseman Boxing, on December 26, 2026, at Mopo Palm Beach, Lagos. Explore ticket packages and secure your place." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="<?= e($ogImage) ?>" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Fight Night with Kingdav | December 20, 2026 | Lagos" />
-  <meta name="twitter:description" content="Join Fight Night with Kingdav, powered by Wiseman Boxing, on December 20, 2026, at Mopo Palm Beach, Lagos." />
+  <meta name="twitter:title" content="Fight Night with Kingdav | December 26, 2026 | Lagos" />
+  <meta name="twitter:description" content="Join Fight Night with Kingdav, powered by Wiseman Boxing, on December 26, 2026, at Mopo Palm Beach, Lagos." />
   <meta name="twitter:image" content="<?= e($ogImage) ?>" />
   <link rel="icon" href="<?= e(asset_url('assets/favicon.svg')) ?>" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -67,12 +67,12 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
         </div>
 
         <div class="hero-bar hero-bar--desktop" aria-label="Event details">
-          <div><span>Date</span><strong>20 Dec 2026</strong></div>
+          <div><span>Date</span><strong>26 Dec 2026</strong></div>
           <div><span>Time</span><strong>4:00 PM</strong></div>
           <div><span>Venue</span><strong>Mopo Palm Beach, Lagos</strong></div>
         </div>
 
-        <div class="countdown" data-countdown="2026-12-20T16:00:00+01:00" aria-label="Countdown to Fight Night">
+        <div class="countdown" data-countdown="2026-12-26T16:00:00+01:00" aria-label="Countdown to Fight Night">
           <div class="countdown-item"><span data-days>00</span><small>Days</small></div>
           <div class="countdown-item"><span data-hours>00</span><small>Hours</small></div>
           <div class="countdown-item"><span data-mins>00</span><small>Mins</small></div>
@@ -84,7 +84,7 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
     <section class="section section-event-meta" aria-label="Event details">
       <div class="section-inner">
         <div class="hero-bar hero-bar--mobile">
-          <div><span>Date</span><strong>20 Dec 2026</strong></div>
+          <div><span>Date</span><strong>26 Dec 2026</strong></div>
           <div><span>Time</span><strong>4:00 PM</strong></div>
           <div><span>Venue</span><strong>Mopo Palm Beach, Lagos</strong></div>
         </div>
@@ -130,7 +130,7 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
           <ul class="event-facts">
             <li><span>Event</span><strong>Fight Night with Kingdav</strong></li>
             <li><span>Promoter</span><strong>Wiseman Boxing</strong></li>
-            <li><span>Date</span><strong>December 20, 2026</strong></li>
+            <li><span>Date</span><strong>December 26, 2026</strong></li>
             <li><span>Time</span><strong>4:00 PM</strong></li>
             <li><span>Venue</span><strong>No. 2 Medallion, Mopo Palm Beach, Lagos</strong></li>
           </ul>
@@ -194,7 +194,7 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
         <h2>Where the action happens</h2>
         <p class="venue-name"><?= e($appName) ?></p>
         <ul class="venue-list">
-          <li>December 20, 2026</li>
+          <li>December 26, 2026</li>
           <li>4:00 PM</li>
           <li>No. 2 Medallion, Mopo Palm Beach, Lagos</li>
         </ul>
@@ -249,7 +249,7 @@ $hasPromo = is_file(__DIR__ . '/assets/kingdav-promo.jpg');
         <p>Powered by Wiseman Boxing.</p>
       </div>
       <div class="footer-meta">
-        <p>December 20, 2026 · 4:00 PM</p>
+        <p>December 26, 2026 · 4:00 PM</p>
         <p>No. 2 Medallion, Mopo Palm Beach, Lagos</p>
       </div>
       <div class="footer-contact">

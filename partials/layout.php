@@ -37,7 +37,7 @@
         <p>Powered by Wiseman Boxing.</p>
       </div>
       <div class="footer-meta">
-        <p>December 20, 2026 · 4:00 PM</p>
+        <p>December 26, 2026 · 4:00 PM</p>
         <p>No. 2 Medallion, Mopo Palm Beach, Lagos</p>
       </div>
     </div>
