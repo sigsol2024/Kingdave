@@ -26,8 +26,20 @@ if ($ticket && request_method() === 'POST') {
             $ageConfirmed = isset($_POST['age_confirmed']);
             $priceId = (int) ($_POST['price_id'] ?? 0) ?: null;
 
+            // Spam trap: real visitors never see or fill this hidden field.
+            if (post_string('website') !== '') {
+                throw new InvalidArgumentException('Could not submit your booking. Please try again.');
+            }
+
             if ($fullName === '' || $email === '' || $phone === '') {
                 throw new InvalidArgumentException('Please complete all required fields.');
+            }
+            // Names are emailed back to the buyer — block links/markup used by spam bots.
+            if (
+                mb_strlen($fullName) > 100
+                || preg_match('~[<>@/\\\\]|https?:|www\.|\w\.(com|net|org|cc|ru|xyz|io|info|biz)\b~i', $fullName)
+            ) {
+                throw new InvalidArgumentException('Enter your real full name (no links or email addresses).');
             }
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 throw new InvalidArgumentException('Enter a valid email address.');
@@ -44,6 +56,13 @@ if ($ticket && request_method() === 'POST') {
             if (strlen($phoneDigits) < 10 || strlen($phoneDigits) > 15) {
                 throw new InvalidArgumentException('Enter a valid phone number (e.g. 08012345678).');
             }
+
+            // Limit how many bookings one IP can start per hour (generous for shared networks).
+            $throttle = admin_gate_throttle_check('booking_start', 8, 3600);
+            if (!$throttle['allowed']) {
+                throw new InvalidArgumentException('Too many booking attempts. Please wait a while and try again.');
+            }
+            admin_gate_throttle_hit('booking_start', 3600);
 
             $priceId = resolve_price_id_for_gender($ticket, $gender, $priceId);
             $resolved = resolve_ticket_amount($ticket, $priceId);
@@ -178,6 +197,9 @@ ob_start();
       <form method="post" class="form-grid" id="booking-form" style="margin-top:1.15rem;">
         <?= csrf_field() ?>
         <input type="hidden" name="ticket_id" value="<?= (int) $ticket['id'] ?>" />
+        <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">
+          <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" value="" /></label>
+        </div>
 
         <div class="booking-panel is-active" data-booking-step="1">
           <div class="form-grid two">
