@@ -13,10 +13,15 @@ if (request_method() === 'POST') {
     if (!verify_csrf($_POST['_csrf'] ?? null)) {
         $error = 'Invalid session.';
     } else {
-        $newPin = generate_gate_pin();
-        $message = 'New gate PIN generated. Copy it now — it will not be shown again.';
+        // Show the new PIN once, then redirect so refresh/back cannot generate again.
+        flash('gate_pin', generate_gate_pin());
+        flash('ok', 'New gate PIN generated. Copy it now — it will not be shown again.');
+        redirect(admin_url('gate-pin.php'));
     }
 }
+
+$newPin = flash('gate_pin');
+$message = flash('ok');
 
 ob_start();
 ?>
@@ -40,9 +45,9 @@ ob_start();
 
   <?php if ($newPin): ?>
     <div class="admin-pin-display"><?= e($newPin) ?></div>
-    <p class="admin-muted" style="margin:0.85rem 0 1.25rem;">Share with gate staff only. Generating again replaces the old PIN immediately.</p>
+    <p class="admin-muted" style="margin:0.85rem 0 1.25rem;">Share with gate staff only. This PIN stays valid until you generate a new one. Reloading this page will hide it, not replace it.</p>
   <?php else: ?>
-    <p class="admin-muted" style="margin:0 0 1.25rem;">Generate a PIN before doors open. Keep it offline with staff — rotating invalidates the previous code.</p>
+    <p class="admin-muted" style="margin:0 0 1.25rem;">Generate a PIN before doors open. The current PIN stays valid until you generate a new one. Generating again replaces the old PIN immediately.</p>
   <?php endif; ?>
 
   <form method="post" class="admin-actions">
